@@ -4,6 +4,7 @@ Run: python3 build.py            (staging: pages carry noindex)
      python3 build.py --launch   (production: indexable, canonical domain)
 """
 import os, shutil, sys, json, html
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 LAUNCH = "--launch" in sys.argv
 DOMAIN = "https://www.realestatemanagementpartners.com"
@@ -31,6 +32,7 @@ NAV = [
     ("/rentals", "Rentals"),
     ("/residents", "Residents"),
     ("/#areas", "Areas"),
+    ("/resources/", "Resources"),
     ("/about-contact", "About"),
 ]
 
@@ -82,11 +84,11 @@ def esc(s):
     return html.escape(s, quote=True)
 
 
-def head(title, desc, path):
+def head(title, desc, path, lang="en"):
     robots = "" if LAUNCH else '<meta name="robots" content="noindex, nofollow">\n'
     canonical = DOMAIN + (path if path != "/" else "/")
     return f"""<!doctype html>
-<html lang="en">
+<html lang="{lang}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -133,7 +135,7 @@ def header(path):
 <a class="skip" href="#main">Skip to content</a>
 <div class="topbar"><div class="wrap">
   <span>{BRAND}, licensed real estate broker</span>
-  <span><a href="{TEL}">{PHONE}</a> &nbsp; <a href="mailto:{EMAIL}">Email us</a> &nbsp; <a href="{PORTAL}">Resident &amp; owner login</a></span>
+  <span><a href="{TEL}">{PHONE}</a> &nbsp; <a href="mailto:{EMAIL}">Email us</a> &nbsp; <a href="{PORTAL}">Resident &amp; owner login</a> &nbsp; <a href="/es/alquileres" lang="es" hreflang="es">Español</a></span>
 </div></div>
 <header class="site-header"><div class="wrap">
   <a class="brand" href="/"><img src="/assets/logo-mark.png" alt="" width="62" height="30"><span>Real Estate<br>Management Partners</span></a>
@@ -149,6 +151,7 @@ EHO_SVG = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 2 13h4v15h
 
 def footer():
     county_links = "".join(f'<li><a href="/{c["slug"]}">{c["name"]}</a></li>' for c in COUNTIES)
+    city_links = "".join(f'<li><a href="/{s}-property-management">{n}</a></li>' for s, n in [("tampa", "Tampa"), ("st-petersburg", "St. Petersburg"), ("riverview", "Riverview"), ("brandon", "Brandon"), ("wesley-chapel", "Wesley Chapel"), ("clearwater", "Clearwater"), ("lakeland", "Lakeland"), ("bradenton", "Bradenton")])
     return f"""</main>
 <footer class="site-footer"><div class="wrap">
   <div class="footer-grid">
@@ -161,6 +164,8 @@ def footer():
       <li><a href="/rent-estimate">Free rental analysis</a></li>
       <li><a href="/owners#switching">Switching managers</a></li>
       <li><a href="{PORTAL}">Owner login</a></li>
+      <li><a href="/resources/">Owner resources</a></li>
+      <li><a href="/net-income-calculator">Net income calculator</a></li>
       <li><a href="{FOR_SALE}">Buy or sell a home</a></li>
     </ul></div>
     <div><h2>Renters &amp; residents</h2><ul>
@@ -169,8 +174,10 @@ def footer():
       <li><a href="/lease-to-own">Lease to own</a></li>
       <li><a href="/residents">Pay rent &amp; repairs</a></li>
       <li><a href="{PORTAL}">Resident login</a></li>
+      <li><a href="/es/alquileres" lang="es">Alquileres en español</a></li>
+      <li><a href="/vendors">Vendors</a></li>
     </ul></div>
-    <div><h2>Areas we serve</h2><ul>{county_links}</ul></div>
+    <div><h2>Areas we serve</h2><ul>{county_links}{city_links}</ul></div>
   </div>
   <div class="footer-legal">
     <span class="eho">{EHO_SVG} Equal Housing Opportunity</span>
@@ -179,6 +186,7 @@ def footer():
     <span>&copy; 2026 {BRAND}</span>
   </div>
 </div></footer>
+<div class="mobile-bar" aria-label="Quick actions"><a href="{TEL}">Call us</a><a href="/rent-estimate">Free rental analysis</a></div>
 <script src="/assets/site.js" defer></script>
 <script src="/assets/chat.js" defer></script>
 </body>
@@ -186,16 +194,17 @@ def footer():
 """
 
 
-def page(path, title, desc, body, extra_head=""):
-    return head(title, desc, path) + extra_head + header(path) + body + footer()
+def page(path, title, desc, body, extra_head="", lang="en"):
+    return head(title, desc, path, lang) + extra_head + header(path) + body + footer()
 
 
 def analysis_form(form_name="rental-analysis", heading="Get a free rental analysis", compact=False):
     intro = "" if compact else "<p class=\"small\">See what your home could rent for and what management would look like. No obligation.</p>"
-    return f"""<form class="card-form" name="{form_name}" method="POST" action="/thank-you" data-netlify="true" netlify-honeypot="bot-field" data-ajax>
+    return f"""<form class="card-form" name="rental-analysis" method="POST" action="/thank-you" data-netlify="true" netlify-honeypot="bot-field" data-ajax>
   <h2>{heading}</h2>
   {intro}
-  <input type="hidden" name="form-name" value="{form_name}">
+  <input type="hidden" name="form-name" value="rental-analysis">
+  <input type="hidden" name="source" value="{form_name}">
   <input type="hidden" name="subject" value="New owner lead: rental analysis request">
   <p class="hp"><label>Leave this blank <input name="bot-field"></label></p>
   <div class="field-row">
@@ -275,7 +284,7 @@ def home():
     <h2 id="services-h">Everything a rental needs, handled</h2>
     <p class="lead">One team runs the whole cycle, from listing your home to the year-end tax forms.</p>
     <p>Owners see every dollar and every work order in the online owner portal. Residents pay and request repairs in the Resident Center app, so problems get reported early and fixed fast.</p>
-    <div class="btn-row"><a class="btn btn-outline" href="/owners">See owner services</a></div>
+    <div class="btn-row"><a class="btn btn-outline" href="/owners">See owner services</a><a class="btn btn-outline" href="/net-income-calculator">Estimate your net income</a></div>
   </div>
   <ul class="checklist">{services}</ul>
 </div></section>
@@ -309,7 +318,7 @@ def home():
   <div class="panel">
     <h3>Locally owned since 2014</h3>
     <p>Real Estate Management Partners is a Tampa brokerage led by Noah B. Bressack, Broker/Partner. Besides management, we help clients buy and sell homes and offer lease-to-own options.</p>
-    <p><a href="/about-contact">About our team</a></p>
+    <p><a href="/about-contact">About our team</a> &nbsp; <a href="/vendors">Vendors</a></p>
   </div>
 </div></section>
 """
@@ -350,8 +359,9 @@ def owners():
   <div>{analysis_form("rental-analysis-owners")}</div>
 </div></section>
 """
+    from extra import faq_schema
     return page("/owners", "Property Management Services for Owners | Real Estate Management Partners",
-                "Full-service property management in Tampa Bay: marketing, screening, rent collection, maintenance, inspections and monthly owner statements.", body)
+                "Full-service property management in Tampa Bay: marketing, screening, rent collection, maintenance, inspections and monthly owner statements.", body, faq_schema(OWNER_FAQ))
 
 
 def rent_estimate():
@@ -616,13 +626,13 @@ FORMS_SKELETON = """<!doctype html>
 </body></html>
 """
 
-REDIRECTS = """# Old Wix URLs -> new pages (county page URLs are unchanged)
+REDIRECTS_T = """# Old Wix URLs -> new pages (county page URLs are unchanged)
 /rental-search        /rentals         301
 /home                 /                301
 /property-management  /owners          301
-/blog                 /owners          302
-/post/*               /owners          302
-/blog/*               /owners          302
+{extra_redirects}/blog                 /resources/      301
+/blog/*               /resources/      301
+/post/*               /resources/      301
 """
 
 HEADERS = """/*
@@ -662,12 +672,19 @@ def main():
     write("thank-you.html", thank_you())
     write("404.html", not_found())
     write("__forms.html", FORMS_SKELETON)
-    write("_redirects", REDIRECTS)
+    import extra
+    for path, html_out in extra.all_pages():
+        fname = path.strip("/") + (".html" if path.count("/") > 1 or path.startswith("/es/") else ".html")
+        if path == "/resources":
+            fname = "resources/index.html"
+        write(fname, html_out)
+    write("_redirects", REDIRECTS_T.replace("{extra_redirects}", extra.redirects()))
     write("_headers", HEADERS)
     robots = ("User-agent: *\nAllow: /\nSitemap: " + DOMAIN + "/sitemap.xml\n") if LAUNCH else "User-agent: *\nDisallow: /\n"
     write("robots.txt", robots)
     urls = ["/", "/owners", "/rent-estimate", "/rentals", "/residents", "/about-contact", "/lease-to-own",
-            "/accessibility", "/privacy"] + ["/" + c["slug"] for c in COUNTIES]
+            "/accessibility", "/privacy", "/vendors", "/net-income-calculator", "/why-hire-a-property-manager",
+            "/es/alquileres", "/es/residentes"] + ["/" + c["slug"] for c in COUNTIES] + [p for p, _ in __import__("extra").all_pages() if p.startswith("/resources/") or p.endswith("-property-management")]
     sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + \
          "".join(f"  <url><loc>{DOMAIN}{u}</loc></url>\n" for u in urls) + "</urlset>\n"
     write("sitemap.xml", sm)
