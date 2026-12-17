@@ -646,7 +646,15 @@ HEADERS = """/*
 """
 
 
+import hashlib
+def _v(f):
+    return hashlib.sha1(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets", f), "rb").read()).hexdigest()[:8]
+
+
 def write(path, content):
+    if path.endswith(".html"):
+        for f in ("site.css", "site.js", "chat.js"):
+            content = content.replace(f"/assets/{f}\"", f"/assets/{f}?v={_v(f)}\"")
     full = os.path.join(OUT, path.lstrip("/"))
     os.makedirs(os.path.dirname(full) or OUT, exist_ok=True)
     with open(full, "w", encoding="utf-8") as f:
