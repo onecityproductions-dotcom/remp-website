@@ -199,8 +199,8 @@ def page(path, title, desc, body, extra_head="", lang="en"):
 
 
 def analysis_form(form_name="rental-analysis", heading="Get a free rental analysis", compact=False):
-    intro = "" if compact else "<p class=\"small\">See what your home could rent for and what management would look like. No obligation.</p>"
-    return f"""<form class="card-form" name="rental-analysis" method="POST" action="/thank-you" data-netlify="true" netlify-honeypot="bot-field" data-ajax>
+    intro = "" if compact else "<p class=\"small\">See what your home could rent for and get a full analysis from a local manager. No obligation.</p>"
+    return f"""<form class="card-form" name="rental-analysis" method="POST" action="/thank-you" data-netlify="true" netlify-honeypot="bot-field" data-ajax data-estimate>
   <h2>{heading}</h2>
   {intro}
   <input type="hidden" name="form-name" value="rental-analysis">
@@ -219,6 +219,10 @@ def analysis_form(form_name="rental-analysis", heading="Get a free rental analys
   <div class="field-row">
     <div class="field"><label for="{form_name}-type">Property type</label><select id="{form_name}-type" name="property_type"><option>Single-family home</option><option>Condo or townhome</option><option>Duplex to fourplex</option><option>Small apartment building</option><option>Other</option></select></div>
     <div class="field"><label for="{form_name}-status">Right now it is</label><select id="{form_name}-status" name="status"><option>Vacant</option><option>Rented, self-managed</option><option>Rented, with another manager</option><option>Owner-occupied</option></select></div>
+  </div>
+  <div class="field-row">
+    <div class="field"><label for="{form_name}-beds">Bedrooms</label><select id="{form_name}-beds" name="bedrooms"><option value="">Not sure</option><option value="0">Studio</option><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option value="6">6+</option></select></div>
+    <div class="field"><label for="{form_name}-baths">Bathrooms</label><select id="{form_name}-baths" name="bathrooms"><option value="">Not sure</option><option>1</option><option>1.5</option><option selected>2</option><option>2.5</option><option>3</option><option value="3.5">3.5+</option></select></div>
   </div>
   <button class="btn btn-primary" type="submit">Request my free analysis</button>
   <p class="form-status fine" role="status"></p>

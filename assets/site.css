@@ -285,3 +285,8 @@ a.resource .go { font-weight: 700; color: var(--gulf); text-decoration: underlin
   .chat-panel { bottom: 128px; right: 0.75rem; max-height: calc(100vh - 150px); }
 }
 .dark a.btn-light, .dark a.btn-light:hover { color: var(--harbor); }
+.estimate:focus { outline: none; }
+.estimate h2 { margin-bottom: 0.4rem; }
+.estimate-num { font-family: var(--font-display); font-weight: 700; font-size: clamp(2.6rem, 6vw, 3.4rem); color: var(--gulf); line-height: 1.05; margin: 0.25rem 0 0.75rem; }
+.estimate-num span { font-size: 1.1rem; color: var(--slate); font-weight: 600; margin-left: 0.2rem; }
+.estimate { scroll-margin-top: 110px; } .card-form:has(.estimate) { align-self: start; }
