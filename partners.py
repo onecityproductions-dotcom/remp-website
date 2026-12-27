@@ -102,7 +102,7 @@ def welcome_page():
 </div></section>
 <section class="band"><div class="wrap">
   <div class="section-head"><h2>Who to call for utilities</h2><p>Your provider depends on your address. If you're not sure, call us at <a href="{TEL}">{PHONE}</a>.</p></div>
-  <div class="table-wrap"><table class="compare">
+  <div class="table-wrap"><table class="compare" style="min-width:0">
     <thead><tr><th scope="col">Service</th><th scope="col">Provider and how to start</th></tr></thead>
     <tbody>
       <tr><th scope="row">Electricity</th><td>Tampa Electric (TECO): Hillsborough and parts of Pasco, Pinellas and Polk<br><a href="https://account.tecoenergy.com/welcome">Start service online</a></td></tr>
