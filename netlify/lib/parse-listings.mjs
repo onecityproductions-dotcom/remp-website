@@ -5,7 +5,17 @@ const decode = (s = "") =>
     d ? String.fromCodePoint(+d) : h ? String.fromCodePoint(parseInt(h, 16)) : NAMED[n] ?? m)
 const text = (s = "") => decode(s.replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim()
 
-export function parseListings(html, base) {
+// Buildium shows a month and day with no year. A date in the last six months means the home is ready now.
+export function availability(label, now = new Date()) {
+  const m = label.match(/([A-Z][a-z]+ \d{1,2})(?:,? (\d{4}))?/)
+  if (!m) return label
+  const day = new Date(`${m[1]}, ${m[2] || now.getUTCFullYear()} 12:00 UTC`)
+  if (isNaN(day)) return label
+  const age = (now - day) / 864e5
+  return age >= 0 && (m[2] || age < 183) ? "available now" : label
+}
+
+export function parseListings(html, base, now) {
   const out = []
   for (const [, attrs, inner] of html.matchAll(/<a\b([^>]*\bfeatured-listing\b[^>]*)>([\s\S]*?)<\/a>/g)) {
     const attr = (n) => decode((attrs.match(new RegExp(`\\b${n}="([^"]*)"`)) || [])[1] || "")
@@ -21,7 +31,7 @@ export function parseListings(html, base) {
       beds: parseFloat(attr("data-bedrooms")) || 0,
       baths: parseFloat(attr("data-bathrooms")) || 0,
       sqft: parseInt(attr("data-square-feet"), 10) || 0,
-      available: cls("featured-listing__availability"),
+      available: availability(cls("featured-listing__availability"), now),
       image: img ? new URL(img, base).href : "",
       details: `${base}/Resident/public/rentals/${id}`,
       ask: `${base}/Resident/rental-application/rfi?listingId=${id}`,
