@@ -705,7 +705,7 @@ def main():
     write("_headers", HEADERS)
     robots = ("User-agent: *\nAllow: /\nSitemap: " + DOMAIN + "/sitemap.xml\n") if LAUNCH else "User-agent: *\nDisallow: /\n"
     write("robots.txt", robots)
-    urls = ["/", "/owners", "/rent-estimate", "/rentals", "/residents", "/about-contact", "/lease-to-own",
+    urls = ["/", "/owners", "/rent-estimate", "/rentals", "/residents", "/welcome", "/owner-partners", "/about-contact", "/lease-to-own",
             "/accessibility", "/privacy", "/vendors", "/net-income-calculator", "/why-hire-a-property-manager",
             "/es/alquileres", "/es/residentes"] + ["/" + c["slug"] for c in COUNTIES] + [p for p, _ in __import__("extra").all_pages() if p.startswith("/resources/") or p.endswith("-property-management")]
     sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + \

@@ -103,13 +103,13 @@ def welcome_page():
 <section class="band"><div class="wrap">
   <div class="section-head"><h2>Who to call for utilities</h2><p>Your provider depends on your address. If you're not sure, call us at <a href="{TEL}">{PHONE}</a>.</p></div>
   <div class="table-wrap"><table class="compare">
-    <thead><tr><th scope="col">Service</th><th scope="col">Provider</th><th scope="col">How to start</th></tr></thead>
+    <thead><tr><th scope="col">Service</th><th scope="col">Provider and how to start</th></tr></thead>
     <tbody>
-      <tr><th scope="row">Electricity</th><td>Tampa Electric (TECO): Hillsborough and parts of Pasco, Pinellas and Polk</td><td><a href="https://account.tecoenergy.com/welcome">Start service online</a></td></tr>
-      <tr><th scope="row">Electricity</th><td>Duke Energy: much of Pinellas and Pasco</td><td><a href="https://www.duke-energy.com">duke-energy.com</a></td></tr>
-      <tr><th scope="row">Water, City of Tampa</th><td>City of Tampa Utilities</td><td><a href="https://www.tampa.gov/city-of-tampa-utilities/start-service">Start service online</a> or call <a href="tel:+18132748811">(813) 274-8811</a>. Allow up to 5 business days.</td></tr>
-      <tr><th scope="row">Water, St. Petersburg</th><td>City of St. Petersburg</td><td><a href="https://www.stpete.org/residents/utilities/utilities_account_setup.php">Set up an account</a>. A deposit is required.</td></tr>
-      <tr><th scope="row">Water, Pinellas County</th><td>Pinellas County Utilities</td><td><a href="https://pinellas.gov/request-to-start-utilities-service-form/">Start service online</a> or call <a href="tel:+17274644000">(727) 464-4000</a></td></tr>
+      <tr><th scope="row">Electricity</th><td>Tampa Electric (TECO): Hillsborough and parts of Pasco, Pinellas and Polk<br><a href="https://account.tecoenergy.com/welcome">Start service online</a></td></tr>
+      <tr><th scope="row">Electricity</th><td>Duke Energy: much of Pinellas and Pasco<br><a href="https://www.duke-energy.com">duke-energy.com</a></td></tr>
+      <tr><th scope="row">Water, City of Tampa</th><td>City of Tampa Utilities<br><a href="https://www.tampa.gov/city-of-tampa-utilities/start-service">Start service online</a> or call <a href="tel:+18132748811">(813) 274-8811</a>. Allow up to 5 business days.</td></tr>
+      <tr><th scope="row">Water, St. Petersburg</th><td>City of St. Petersburg<br><a href="https://www.stpete.org/residents/utilities/utilities_account_setup.php">Set up an account</a>. A deposit is required.</td></tr>
+      <tr><th scope="row">Water, Pinellas County</th><td>Pinellas County Utilities<br><a href="https://pinellas.gov/request-to-start-utilities-service-form/">Start service online</a> or call <a href="tel:+17274644000">(727) 464-4000</a></td></tr>
     </tbody>
   </table></div>
 </div></section>
