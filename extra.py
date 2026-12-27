@@ -501,6 +501,8 @@ def es_residents():
 
 def all_pages():
     out = [resources_page(), calculator_page(), why_page(), vendors_page(), es_rentals(), es_residents()]
+    from partners import owner_partners_page, welcome_page
+    out += [owner_partners_page(), welcome_page()]
     out += [guide_page(g) for g in GUIDES]
     out += [city_page(*c) for c in CITIES]
     return out

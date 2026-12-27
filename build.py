@@ -163,6 +163,7 @@ def footer():
       <li><a href="/owners">Property management</a></li>
       <li><a href="/rent-estimate">Free rental analysis</a></li>
       <li><a href="/owners#switching">Switching managers</a></li>
+      <li><a href="/owner-partners">Lenders and home services</a></li>
       <li><a href="{PORTAL}">Owner login</a></li>
       <li><a href="/resources/">Owner resources</a></li>
       <li><a href="/net-income-calculator">Net income calculator</a></li>
@@ -173,6 +174,7 @@ def footer():
       <li><a href="{APPLY}">Apply online</a></li>
       <li><a href="/lease-to-own">Lease to own</a></li>
       <li><a href="/residents">Pay rent &amp; repairs</a></li>
+      <li><a href="/welcome">New resident welcome guide</a></li>
       <li><a href="{PORTAL}">Resident login</a></li>
       <li><a href="/es/alquileres" lang="es">Alquileres en español</a></li>
       <li><a href="/vendors">Vendors</a></li>
@@ -305,6 +307,15 @@ def home():
     <li><div><h3>We handle the handoff</h3><p>Leases, deposits, keys and records move to us, and we introduce ourselves to your residents.</p></div></li>
     <li><div><h3>Your portal goes live</h3><p>You see rent, repairs and statements online from the first month.</p></div></li>
   </ol>
+</div></section>
+
+<section aria-labelledby="extras-h"><div class="wrap">
+  <div class="section-head"><h2 id="extras-h">Help with everything around the rental</h2><p class="lead">From the first utility bill to the next repair, start here.</p></div>
+  <div class="cols-3">
+    <div class="panel"><h3>Just moved in?</h3><p>Set up utilities, internet and renters insurance with one checklist. Your first pizza is on us.</p><p><a href="/welcome">Open the welcome guide</a></p></div>
+    <div class="panel"><h3>Own a rental?</h3><p>Ask us for an introduction to a lender, an A/C company, internet service or other home services.</p><p><a href="/owner-partners">See owner partners</a></p></div>
+    <div class="panel"><h3>Do great work?</h3><p>We work with licensed, insured local trades. Apply to join our vendor list.</p><p><a href="/vendors">Become a vendor</a></p></div>
+  </div>
 </div></section>
 
 <section id="areas" aria-labelledby="areas-h"><div class="wrap">
@@ -461,6 +472,7 @@ def residents():
   <div class="panel"><h3>Request a repair</h3><p>Describe the problem, add photos and tell us the best times to enter. You'll get updates as it is scheduled and completed.</p><p><a href="{PORTAL}">Submit a request</a></p></div>
   <div class="panel"><h3>Get the app</h3><p>The Resident Center app, powered by Buildium, puts rent, repairs and messages on your phone.</p><p><a href="{IOS_APP}">iPhone</a> &nbsp; <a href="{ANDROID_APP}">Android</a></p></div>
 </div></section>
+<section style="padding-top:0"><div class="wrap"><div class="notice"><p><strong>New here?</strong> The <a href="/welcome">welcome guide</a> covers utilities, internet, renters insurance and your free pizza.</p></div></div></section>
 <section class="band" id="moving-out"><div class="wrap cols-2">
   <div><h2>Moving out</h2><p>Your lease lists the notice you need to give. Send it in writing and plan your move-out inspection with us.</p></div>
   <ul class="checklist">
