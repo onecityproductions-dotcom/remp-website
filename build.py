@@ -163,7 +163,13 @@ def footer():
       <li><a href="/owners">Property management</a></li>
       <li><a href="/rent-estimate">Free rental analysis</a></li>
       <li><a href="/owners#switching">Switching managers</a></li>
+      <li><a href="/pricing">Pricing</a></li>
+      <li><a href="/sample-owner-report">Sample owner report</a></li>
+      <li><a href="/book-a-call">Book a call</a></li>
       <li><a href="/owner-partners">Lenders and home services</a></li>
+      <li><a href="/agents">For agents</a></li>
+      <li><a href="/refer">Refer someone</a></li>
+      <li><a href="/newsletters/">Newsletters</a></li>
       <li><a href="{PORTAL}">Owner login</a></li>
       <li><a href="/resources/">Owner resources</a></li>
       <li><a href="/net-income-calculator">Net income calculator</a></li>
@@ -174,7 +180,11 @@ def footer():
       <li><a href="{APPLY}">Apply online</a></li>
       <li><a href="/lease-to-own">Lease to own</a></li>
       <li><a href="/residents">Pay rent &amp; repairs</a></li>
+      <li><a href="/tour">Request a tour</a></li>
       <li><a href="/welcome">New resident welcome guide</a></li>
+      <li><a href="/move-out">Moving out</a></li>
+      <li><a href="/credit-help">Credit help</a></li>
+      <li><a href="/newsletters/">Newsletters</a></li>
       <li><a href="{PORTAL}">Resident login</a></li>
       <li><a href="/es/alquileres" lang="es">Alquileres en español</a></li>
       <li><a href="/vendors">Vendors</a></li>
@@ -257,6 +267,7 @@ OWNER_FAQ = [
 # ---------------------------------------------------------------- pages
 
 def home():
+    from growth import listings_block
     doors = f"""
 <section class="band" aria-labelledby="doors-h"><div class="wrap">
   <div class="section-head"><h2 id="doors-h">Start here</h2><p class="lead">Owners, renters and current residents each have their own door.</p></div>
@@ -309,6 +320,7 @@ def home():
   </ol>
 </div></section>
 
+<section class="band" aria-labelledby="homes-h"><div class="wrap"><div class="section-head"><h2 id="homes-h">Homes for rent now</h2></div>{listings_block(3)}<div class="btn-row"><a class="btn btn-outline" href="/rentals">See all rentals</a></div></div></section>
 <section aria-labelledby="extras-h"><div class="wrap">
   <div class="section-head"><h2 id="extras-h">Help with everything around the rental</h2><p class="lead">From the first utility bill to the next repair, start here.</p></div>
   <div class="cols-3">
@@ -342,6 +354,7 @@ def home():
 
 
 def owners():
+    from growth import owner_cards
     services = "".join(f'<div class="panel"><h3>{t}</h3><p>{d}</p></div>' for t, d in SERVICES)
     body = f"""
 <div class="page-head"><div class="wrap">
@@ -357,6 +370,7 @@ def owners():
     <div class="panel"><h3>Resident app</h3><p>Residents pay rent and report repairs from their phone, which means fewer missed payments and fewer surprises.</p></div>
   </div>
 </div></section>
+{owner_cards()}
 <section class="dark" id="switching"><div class="wrap cols-2">
   <div><h2>Switching managers</h2><p>Most owners who switch tell us they waited too long. The process is straightforward, and your residents keep living there and paying rent the whole time.</p>
   <p>Check your current management agreement for its notice period and any termination terms before you give notice. We can review it with you.</p></div>
@@ -404,6 +418,7 @@ def rent_estimate():
 
 
 def rentals():
+    from growth import listings_block
     body = f"""
 <div class="page-head"><div class="wrap">
   <p class="crumbs"><a href="/">Home</a> / Rentals</p>
@@ -411,12 +426,13 @@ def rentals():
   <p class="lead">Browse current homes with photos, rent, beds, baths and move-in dates, then apply online.</p>
   <div class="btn-row"><a class="btn btn-primary" href="{RENTALS}">See all available rentals</a><a class="btn btn-outline" href="{APPLY}">Apply online</a></div>
 </div></div>
-<section><div class="wrap cols-2">
+<section><div class="wrap"><div class="section-head"><h2>Available now</h2><p>Updated automatically from our leasing system.</p></div>{listings_block()}</div></section>
+<section class="band"><div class="wrap cols-2">
   <div>
     <h2>How renting with us works</h2>
     <ol class="steps">
       <li><div><h3>Find a home</h3><p>Browse the listings and note the move-in date and requirements for each home.</p></div></li>
-      <li><div><h3>Tour it</h3><p>Use the listing's contact option or call {PHONE} to set up a showing.</p></div></li>
+      <li><div><h3>Tour it</h3><p><a href="/tour">Request a tour</a> or call {PHONE}.</p></div></li>
       <li><div><h3>Apply online</h3><p>One application per adult. Fees are shown before you pay.</p></div></li>
       <li><div><h3>Sign and move in</h3><p>Once approved, sign your lease online, pay move-in funds and set up the Resident Center app.</p></div></li>
     </ol>
@@ -432,7 +448,7 @@ def rentals():
     ])}
   </div>
 </div></section>
-<section class="band"><div class="wrap cols-2">
+<section><div class="wrap cols-2">
   <div><h2>Get new listings first</h2><p>Tell us what you're looking for and we'll email you when a matching home becomes available.</p></div>
   <form class="card-form" name="rental-alerts" method="POST" action="/thank-you" data-netlify="true" netlify-honeypot="bot-field" data-ajax>
     <input type="hidden" name="form-name" value="rental-alerts">
@@ -474,7 +490,7 @@ def residents():
 </div></section>
 <section style="padding-top:0"><div class="wrap"><div class="notice"><p><strong>New here?</strong> The <a href="/welcome">welcome guide</a> covers utilities, internet, renters insurance and your move-in pizza gift card.</p><p class="fine">A $15 Domino's gift card will be emailed to you upon move-in. One per household.</p></div></div></section>
 <section class="band" id="moving-out"><div class="wrap cols-2">
-  <div><h2>Moving out</h2><p>Your lease lists the notice you need to give. Send it in writing and plan your move-out inspection with us.</p></div>
+  <div><h2>Moving out</h2><p>Your lease lists the notice you need to give. Send it in writing and plan your move-out inspection with us.</p><p><a href="/move-out">See the move-out checklist</a></p></div>
   <ul class="checklist">
     <li><strong>Give written notice</strong>As required by your lease, and include your move-out date.</li>
     <li><strong>Share your forwarding address</strong>Florida law uses it for deposit notices, so give it to us in writing.</li>
@@ -595,7 +611,7 @@ def privacy():
 <section><div class="wrap">
   <p>This policy explains what {BRAND} collects through this website and how we use it.</p>
   <h2>What we collect</h2>
-  <p>When you fill out a form or use the help chat, we collect what you enter, such as your name, phone, email, property address and message. We also collect basic, non-identifying site usage information to understand how the site is used.</p>
+  <p>When you fill out a form or use the help chat, we collect what you enter, such as your name, phone, email, property address and message. With each form we also record the first page you visited, the website that sent you and any ad campaign name, so we know which marketing works. We also collect basic, non-identifying site usage information to understand how the site is used.</p>
   <h2>How we use it</h2>
   <p>We use your information to respond to your request, provide rental analyses and management proposals, send listing alerts you ask for, and operate our business. We do not sell your personal information.</p>
   <h2>Texts and calls</h2>
@@ -668,6 +684,9 @@ def _v(f):
 
 def write(path, content):
     if path.endswith(".html"):
+        import re
+        src = "".join(f'<input type="hidden" name="{n}">' for n in ("first_page", "came_from", "campaign"))
+        content = re.sub(r'(<form\b[^>]*data-ajax[^>]*>)', lambda m: m.group(1) + src, content)
         for f in ("site.css", "site.js", "chat.js"):
             content = content.replace(f"/assets/{f}\"", f"/assets/{f}?v={_v(f)}\"")
     full = os.path.join(OUT, path.lstrip("/"))
@@ -698,14 +717,14 @@ def main():
     import extra
     for path, html_out in extra.all_pages():
         fname = path.strip("/") + (".html" if path.count("/") > 1 or path.startswith("/es/") else ".html")
-        if path == "/resources":
-            fname = "resources/index.html"
+        if path in ("/resources", "/newsletters"):
+            fname = path.strip("/") + "/index.html"
         write(fname, html_out)
     write("_redirects", REDIRECTS_T.replace("{extra_redirects}", extra.redirects()))
     write("_headers", HEADERS)
     robots = ("User-agent: *\nAllow: /\nSitemap: " + DOMAIN + "/sitemap.xml\n") if LAUNCH else "User-agent: *\nDisallow: /\n"
     write("robots.txt", robots)
-    urls = ["/", "/owners", "/rent-estimate", "/rentals", "/residents", "/welcome", "/owner-partners", "/about-contact", "/lease-to-own",
+    urls = ["/", "/owners", "/rent-estimate", "/rentals", "/residents", "/welcome", "/owner-partners"] + [p for p, _ in __import__("growth").growth_pages() + __import__("news").news_pages()] + ["/about-contact", "/lease-to-own",
             "/accessibility", "/privacy", "/vendors", "/net-income-calculator", "/why-hire-a-property-manager",
             "/es/alquileres", "/es/residentes"] + ["/" + c["slug"] for c in COUNTIES] + [p for p, _ in __import__("extra").all_pages() if p.startswith("/resources/") or p.endswith("-property-management")]
     sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + \
