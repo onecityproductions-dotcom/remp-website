@@ -9,7 +9,11 @@ Never set up a paid referral with a mortgage lender or title company without leg
 """
 from build import page, esc, PHONE, TEL, PORTAL, APPLY
 
-PARTNERS = []
+PARTNERS = [
+    {"for": ["residents"], "category": "Internet", "name": "NovaLink Communications",
+     "offer": "Chris can set up Spectrum or Frontier service at a discounted rate, where available at your address.",
+     "url": "#setup", "link_text": "Ask Chris for a quote", "paid": False},
+]
 
 OWNER_NEEDS = [
     ("Financing", "Buying your next rental, refinancing or funding repairs."),
@@ -29,7 +33,7 @@ def cards(audience):
         if p.get("phone"):
             links.append(f'<a href="tel:{esc("".join(c for c in p["phone"] if c.isdigit()))}">{esc(p["phone"])}</a>')
         if p.get("url"):
-            links.append(f'<a href="{esc(p["url"])}">Visit website</a>')
+            links.append(f'<a href="{esc(p["url"])}">{esc(p.get("link_text", "Visit website"))}</a>')
         lic = f'<p class="fine">License {esc(p["license"])}</p>' if p.get("license") else ""
         paid = '<p class="fine"><strong>We may be paid if you use this company.</strong></p>' if p.get("paid") else ""
         out += f'<div class="panel"><p class="fine">{esc(p["category"])}</p><h3>{esc(p["name"])}</h3>{paid}<p>{esc(p["offer"])}</p>{lic}<p>{" &nbsp; ".join(links)}</p></div>'
@@ -81,28 +85,58 @@ def owner_partners_page():
 
 def welcome_page():
     listed = cards("residents")
-    directory = f'<section style="padding-top:0"><div class="wrap"><div class="section-head"><h2>Companies we work with</h2><p>Use anyone you like. These are optional.</p></div><div class="cols-3">{listed}</div></div></section>' if listed else ""
+    directory = f'<section style="padding-top:0"><div class="wrap"><div class="section-head"><h2>Companies we work with</h2><p>These are optional. Use anyone you like.</p></div><div class="cols-3">{listed}</div></div></section>' if listed else ""
     body = f"""
 <div class="page-head"><div class="wrap">
   <p class="crumbs"><a href="/">Home</a> / <a href="/residents">Residents</a> / Welcome guide</p>
   <h1>Welcome home</h1>
   <p class="lead">Everything to set up before and after you get your keys, in one place. And pizza is on us.</p>
   <p class="fine">A $15 Domino's gift card will be emailed to you upon move-in. One per household.</p>
-  <div class="btn-row"><a class="btn btn-primary" href="{PORTAL}">Set up the Resident Center</a></div>
+  <div class="btn-row"><a class="btn btn-primary" href="#setup">Get help with utilities and internet</a><a class="btn btn-outline" href="{PORTAL}">Set up the Resident Center</a></div>
 </div></div>
 <section><div class="wrap cols-2">
   <div><h2>Your move-in checklist</h2><p>Your lease says which utilities are in your name. Start those about a week before you move, because some take several business days.</p></div>
   <ol class="steps">
-    <li><div><h3>Start your electricity</h3><p>Ask for service to begin on your move-in date.</p></div></li>
-    <li><div><h3>Start water and trash</h3><p>If your lease puts these in your name, contact the city or county for your address.</p></div></li>
+    <li><div><h3>Start your electricity</h3><p><a href="#setup">Let us connect you</a> with our utilities contact, and ask for service to begin on your move-in date.</p></div></li>
+    <li><div><h3>Start water and trash</h3><p>If your lease puts these in your name, our utilities contact can help with these too.</p></div></li>
     <li><div><h3>Get renters insurance</h3><p>The owner's policy doesn't cover your belongings. Check your lease for the coverage you need.</p></div></li>
-    <li><div><h3>Order internet</h3><p>Check what's available at your address and book the install early.</p></div></li>
+    <li><div><h3>Order internet</h3><p>Chris at NovaLink can quote Spectrum and Frontier at a discounted rate. <a href="#setup">Ask for a quote</a> early so the install is booked in time.</p></div></li>
     <li><div><h3>Set up the Resident Center</h3><p>Pay rent, turn on autopay and request repairs.</p></div></li>
     <li><div><h3>Take photos on day one</h3><p>Photograph each room and send us anything that needs attention.</p></div></li>
   </ol>
 </div></section>
-<section class="band"><div class="wrap">
-  <div class="section-head"><h2>Who to call for utilities</h2><p>Your provider depends on your address. If you're not sure, call us at <a href="{TEL}">{PHONE}</a>.</p></div>
+<section class="band" id="setup"><div class="wrap cols-2">
+  <div><h2>We'll help you get connected</h2>
+    <p>Tell us where and when you're moving. We'll pass your request to the right person, and they'll contact you.</p>
+    <ul class="checklist">
+      <li><strong>Utilities</strong>Our utilities contact helps you start electricity, water and trash.</li>
+      <li><strong>Internet</strong>Chris at NovaLink Communications quotes Spectrum and Frontier at a discounted rate, where available.</li>
+    </ul>
+    <p class="fine" style="margin-top:1.25rem">This help is optional. You can use any internet company you like, or start utilities yourself with the list below. Your choice doesn't affect your lease.</p>
+  </div>
+  <form class="card-form" name="move-in-setup" method="POST" action="/thank-you" data-netlify="true" netlify-honeypot="bot-field" data-ajax>
+    <h2>Request setup help</h2>
+    <input type="hidden" name="form-name" value="move-in-setup">
+    <input type="hidden" name="subject" value="New resident needs utilities or internet setup">
+    <p class="hp"><label>Leave this blank <input name="bot-field"></label></p>
+    <div class="field"><label for="ms-name">Name</label><input id="ms-name" name="name" required autocomplete="name"></div>
+    <div class="field-row">
+      <div class="field"><label for="ms-phone">Phone</label><input id="ms-phone" name="phone" type="tel" required autocomplete="tel"></div>
+      <div class="field"><label for="ms-email">Email</label><input id="ms-email" name="email" type="email" required autocomplete="email"></div>
+    </div>
+    <div class="field"><label for="ms-addr">New address</label><input id="ms-addr" name="address" required></div>
+    <div class="field-row">
+      <div class="field"><label for="ms-date">Move-in date</label><input id="ms-date" name="move_in_date" type="date" required></div>
+      <div class="field"><label for="ms-need">I need help with</label><select id="ms-need" name="need"><option>Utilities and internet</option><option>Utilities only</option><option>Internet only</option></select></div>
+    </div>
+    <p class="fine"><label><input type="checkbox" name="share_consent" value="yes" required> You may share these details with your utilities contact or NovaLink Communications, for the help I picked, and they may call, text or email me about it.</label></p>
+    <button class="btn btn-primary" type="submit">Request setup help</button>
+    <p class="form-status fine" role="status"></p>
+    <p class="fine">Please don't send your Social Security number or bank details in this form.</p>
+  </form>
+</div></section>
+<section><div class="wrap">
+  <div class="section-head"><h2>Prefer to start utilities yourself?</h2><p>Your provider depends on your address. If you're not sure, call us at <a href="{TEL}">{PHONE}</a>.</p></div>
   <div class="table-wrap"><table class="compare" style="min-width:0">
     <thead><tr><th scope="col">Service</th><th scope="col">Provider and how to start</th></tr></thead>
     <tbody>
