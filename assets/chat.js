@@ -3,7 +3,7 @@
 (function () {
   var PHONE = '(813) 494-2595';
   var TEL = 'tel:+18134942595';
-  var EMAIL = 'customerservice@realestatemanagementpartners.com';
+  var EMAIL = 'remprentals@gmail.com';
   var PORTAL = 'https://realestatemanagementpartnersllc.managebuilding.com/Resident/public/home';
   var LISTINGS = '/rentals';
   var APPLY = 'https://realestatemanagementpartnersllc.managebuilding.com/Resident/rental-application';

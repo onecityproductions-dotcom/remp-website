@@ -13,8 +13,7 @@ OUT = "dist"
 BRAND = "Real Estate Management Partners, LLC"
 PHONE = "(813) 494-2595"
 TEL = "tel:+18134942595"
-EMAIL = "customerservice@realestatemanagementpartners.com"
-LISTINGS_EMAIL = "listings@remprealestate.com"
+EMAIL = "remprentals@gmail.com"  # the inbox REMP can open; also used in assets/chat.js
 ADDRESS = "401 E Jackson St, Suite 2340, Tampa, FL 33602"
 BUILDIUM = "https://realestatemanagementpartnersllc.managebuilding.com"
 PORTAL = BUILDIUM + "/Resident/public/home"
@@ -24,8 +23,6 @@ IOS_APP = "https://apps.apple.com/us/app/resident-center/id1466854902"
 ANDROID_APP = "https://play.google.com/store/search?q=Resident%20Center%20Buildium&c=apps"
 GOOGLE_REVIEWS = "https://www.google.com/search?q=Real+Estate+Management+Partners+Tampa+reviews"
 WRITE_REVIEW = "https://search.google.com/local/writereview?placeid=ChIJVVVlf4vEwogR8NCcExj-8EA"
-LEASE_TO_OWN = "https://leasewitharighttopurchase.com"
-FOR_SALE = "https://remprealestate.com"
 
 NAV = [
     ("/owners", "Owners"),
@@ -202,7 +199,7 @@ def footer(path="/"):
       <li><a href="{PORTAL}">Owner login</a></li>
       <li><a href="/resources/">Owner resources</a></li>
       <li><a href="/net-income-calculator">Net income calculator</a></li>
-      <li><a href="{FOR_SALE}">Buy or sell a home</a></li>
+      <li><a href="/lease-to-own#request">Buy or sell a home</a></li>
     </ul></div>
     <div><h2>Renters &amp; residents</h2><ul>
       <li><a href="/rentals">Available rentals</a></li>
@@ -599,7 +596,7 @@ def about():
     <p>We are a licensed Florida real estate brokerage led by Noah B. Bressack, Broker/Partner. Our office is in downtown Tampa, and our team is reachable by phone or email seven days a week.</p>
     <p>We are members of NARPM, the National Association of Residential Property Managers, and of the Realtor&reg; association.</p>
     <h2 style="margin-top:2rem">Contact</h2>
-    <p><strong>{BRAND}</strong><br>Licensed real estate broker<br>{ADDRESS}<br>Phone: <a href="{TEL}">{PHONE}</a><br>Email: <a href="mailto:{EMAIL}">{EMAIL}</a><br>Listings: <a href="mailto:{LISTINGS_EMAIL}">{LISTINGS_EMAIL}</a></p>
+    <p><strong>{BRAND}</strong><br>Licensed real estate broker<br>{ADDRESS}<br>Phone: <a href="{TEL}">{PHONE}</a><br>Email: <a href="mailto:{EMAIL}">{EMAIL}</a></p>
     <p><a href="{GOOGLE_REVIEWS}">Read our Google reviews</a> &nbsp; <a href="{WRITE_REVIEW}">Write a review</a></p>
   </div>
   <form class="card-form" name="contact" method="POST" action="/thank-you" data-netlify="true" netlify-honeypot="bot-field" data-ajax>
@@ -625,16 +622,21 @@ def about():
 
 
 def lease_to_own():
+    from growth import form, fld, contact
+    f = "bs"
+    ask = form("buy-sell-request", "Tell us what you're looking for", "New buyer, seller or lease-to-own lead", fld(f, "interest", "I'm interested in", options=["Lease to own", "Buying a home", "Buying a rental", "Selling a home"]) + contact(f) + fld(f, "area", "City or area") + fld(f, "budget", "Monthly budget or price range", required=False) + fld(f, "message", "Anything else we should know", "area", False), "Send my request")
     body = f"""
 <div class="page-head"><div class="wrap">
   <p class="crumbs"><a href="/">Home</a> / Lease to own</p>
   <h1>Rent now, with a path to buy</h1>
   <p class="lead">On select homes, a lease-to-own agreement lets you live in the home while working toward buying it.</p>
-  <div class="btn-row"><a class="btn btn-primary" href="{LEASE_TO_OWN}">See lease-to-own homes</a><a class="btn btn-outline" href="{TEL}">Call {PHONE}</a></div>
+  <div class="btn-row"><a class="btn btn-primary" href="#request">Ask what's available</a><a class="btn btn-outline" href="{TEL}">Call {PHONE}</a></div>
 </div></div>
-<section><div class="wrap cols-2">
-  <div><h2>How it works</h2><p>Each lease-to-own home has its own terms for the purchase price, the option period and any option fee. We walk you through them before you sign, and we recommend reviewing the agreement with your own attorney or lender.</p></div>
-  <div class="notice"><p>Thinking about buying outright instead? Our brokerage also helps buyers and sellers. <a href="{FOR_SALE}">See homes for sale</a>.</p></div>
+<section id="request"><div class="wrap cols-2">
+  <div><h2>How lease to own works</h2><p>Each home has its own terms for the purchase price, the option period and any option fee. We walk you through them before you sign, and we recommend reviewing the agreement with your own attorney or lender.</p>
+  <h2 style="margin-top:2rem">Buying or selling?</h2><p>Our brokerage also helps buyers and sellers across Tampa Bay, including investors looking for their next rental. Tell us what you need and we'll follow up.</p>
+  <p><a href="/credit-help">Working on your credit first?</a></p></div>
+  {ask}
 </div></section>
 """
     return page("/lease-to-own", "Lease to Own Homes in Tampa Bay | Real Estate Management Partners",
@@ -719,7 +721,7 @@ REDIRECTS_T = """# Old Wix URLs -> new pages (county page URLs are unchanged)
 /for-owners           /owners          301
 /lease-purchase-properties  /lease-to-own  301
 /contact              /about-contact   301
-/properties-for-sale  https://remprealestate.com  301
+/properties-for-sale  /lease-to-own    301
 {extra_redirects}/blog                 /resources/      301
 /blog/*               /resources/      301
 /post/*               /resources/      301
