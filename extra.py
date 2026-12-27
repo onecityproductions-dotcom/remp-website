@@ -290,6 +290,7 @@ CITIES = [
 
 
 def city_page(slug, name, county_slug, county_short, intro, hoods):
+    from local import tips
     path = f"/{slug}-property-management"
     services = "".join(f"<li><strong>{t}</strong>{d}</li>" for t, d in SERVICES)
     hood_list = "".join(f"<li>{h}</li>" for h in hoods)
@@ -313,7 +314,8 @@ def city_page(slug, name, county_slug, county_short, intro, hoods):
   <div><h2>What we handle for {name} owners</h2><p>One local team for leasing, rent, repairs and reporting, with an online owner portal and a resident app.</p><p><a href="/owners">All owner services</a> &nbsp; <a href="/net-income-calculator">Net income calculator</a></p></div>
   <ul class="checklist">{services}</ul>
 </div></section>
-<section><div class="wrap"><h2>Other cities we serve</h2><ul class="checklist cols-2" style="max-width:720px">{others}</ul></div></section>"""
+{tips(slug, name)}
+<section class="band"><div class="wrap"><h2>Other cities we serve</h2><ul class="checklist cols-2" style="max-width:720px">{others}</ul></div></section>"""
     head = crumbs_schema([("Home", "/"), (county_short + " County", "/" + county_slug), (name, path)])
     return path, page(path, f"{name} Property Management | Real Estate Management Partners",
                       f"Local property management in {name}, FL: leasing, rent collection, maintenance and monthly owner statements. Free rental analysis.", body, head)
@@ -355,7 +357,7 @@ def why_page():
   {analysis_form("rental-analysis-compare", "See what management would look like")}
 </div></section>"""
     head = crumbs_schema([("Home", "/"), ("Owner resources", "/resources"), ("Self-manage or hire", "/why-hire-a-property-manager")]) + faq_schema(items)
-    return "/why-hire-a-property-manager", page("/why-hire-a-property-manager", "Self-Manage or Hire a Property Manager? | Real Estate Management Partners",
+    return "/why-hire-a-property-manager", page("/why-hire-a-property-manager", "Self-Manage or Hire a Property Manager? | REMP Tampa Bay",
                                                 "Compare self-managing a Tampa Bay rental with hiring a property manager: pricing, screening, repairs, legal notices and bookkeeping.", body, head)
 
 
@@ -501,6 +503,12 @@ def es_residents():
 
 def all_pages():
     out = [resources_page(), calculator_page(), why_page(), vendors_page(), es_rentals(), es_residents()]
+    from partners import owner_partners_page, welcome_page
+    out += [owner_partners_page(), welcome_page()]
+    from growth import growth_pages
+    out += growth_pages()
+    from news import news_pages
+    out += news_pages()
     out += [guide_page(g) for g in GUIDES]
     out += [city_page(*c) for c in CITIES]
     return out

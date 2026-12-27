@@ -13,8 +13,7 @@ OUT = "dist"
 BRAND = "Real Estate Management Partners, LLC"
 PHONE = "(813) 494-2595"
 TEL = "tel:+18134942595"
-EMAIL = "customerservice@realestatemanagementpartners.com"
-LISTINGS_EMAIL = "listings@remprealestate.com"
+EMAIL = "remprentals@gmail.com"  # the inbox REMP can open; also used in assets/chat.js
 ADDRESS = "401 E Jackson St, Suite 2340, Tampa, FL 33602"
 BUILDIUM = "https://realestatemanagementpartnersllc.managebuilding.com"
 PORTAL = BUILDIUM + "/Resident/public/home"
@@ -24,8 +23,6 @@ IOS_APP = "https://apps.apple.com/us/app/resident-center/id1466854902"
 ANDROID_APP = "https://play.google.com/store/search?q=Resident%20Center%20Buildium&c=apps"
 GOOGLE_REVIEWS = "https://www.google.com/search?q=Real+Estate+Management+Partners+Tampa+reviews"
 WRITE_REVIEW = "https://search.google.com/local/writereview?placeid=ChIJVVVlf4vEwogR8NCcExj-8EA"
-LEASE_TO_OWN = "https://leasewitharighttopurchase.com"
-FOR_SALE = "https://remprealestate.com"
 
 NAV = [
     ("/owners", "Owners"),
@@ -84,9 +81,26 @@ def esc(s):
     return html.escape(s, quote=True)
 
 
+ES = {"/rentals": "/es/alquileres", "/residents": "/es/residentes"}
+NOINDEX = ("/404", "/thank-you")
+GOOGLE_SITE_VERIFICATION = ""  # paste the Search Console code here before launch
+
+
+def short_title(t):
+    long = " | Real Estate Management Partners"
+    if len(t) > 60 and t.endswith(long):
+        t = t[:-len(long)] + " | REMP Tampa Bay"
+    return t if len(t) <= 65 else t.replace(" | REMP Tampa Bay", " | REMP")
+
+
 def head(title, desc, path, lang="en"):
-    robots = "" if LAUNCH else '<meta name="robots" content="noindex, nofollow">\n'
-    canonical = DOMAIN + (path if path != "/" else "/")
+    title = short_title(title)
+    robots = "" if LAUNCH and path not in NOINDEX else '<meta name="robots" content="noindex, nofollow">\n'
+    canonical = DOMAIN + ({"/resources": "/resources/", "/newsletters": "/newsletters/"}.get(path, path))
+    pair = next(((e, s) for e, s in ES.items() if path in (e, s)), None)
+    alt = "".join(f'<link rel="alternate" hreflang="{l}" href="{DOMAIN}{u}">\n' for l, u in (("en", pair[0]), ("es", pair[1]), ("x-default", pair[0]))) if pair else ""
+    if GOOGLE_SITE_VERIFICATION:
+        alt += f'<meta name="google-site-verification" content="{GOOGLE_SITE_VERIFICATION}">\n'
     return f"""<!doctype html>
 <html lang="{lang}">
 <head>
@@ -95,10 +109,13 @@ def head(title, desc, path, lang="en"):
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(desc)}">
 {robots}<link rel="canonical" href="{canonical}">
-<meta property="og:title" content="{esc(title)}">
+{alt}<meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(desc)}">
 <meta property="og:type" content="website">
-<meta property="og:image" content="{DOMAIN}/assets/logo.png">
+<meta property="og:image" content="{DOMAIN}/assets/share.jpg">
+<meta property="og:url" content="{canonical}">
+<meta property="og:site_name" content="{BRAND}">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/assets/favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="preload" href="/assets/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
@@ -111,6 +128,9 @@ def schema():
     data = {
         "@context": "https://schema.org",
         "@type": ["RealEstateAgent", "LocalBusiness"],
+        "@id": DOMAIN + "/#business",
+        "alternateName": "REMP",
+        "image": DOMAIN + "/assets/share.jpg",
         "name": BRAND,
         "url": DOMAIN,
         "logo": DOMAIN + "/assets/logo.png",
@@ -138,7 +158,7 @@ def header(path):
   <span><a href="{TEL}">{PHONE}</a> &nbsp; <a href="mailto:{EMAIL}">Email us</a> &nbsp; <a href="{PORTAL}">Resident &amp; owner login</a> &nbsp; <a href="/es/alquileres" lang="es" hreflang="es">Español</a></span>
 </div></div>
 <header class="site-header"><div class="wrap">
-  <a class="brand" href="/"><img src="/assets/logo-mark.png" alt="" width="62" height="30"><span>Real Estate<br>Management Partners</span></a>
+  <a class="brand" href="/"><img src="/assets/logo-mark.webp" alt="" width="62" height="30"><span>Real Estate<br>Management Partners</span></a>
   <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
   <nav class="nav" id="site-nav" aria-label="Main">{''.join(links)}</nav>
 </div></header>
@@ -149,30 +169,48 @@ def header(path):
 EHO_SVG = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 2 13h4v15h20V13h4L16 3Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11 17h10M11 21h10" stroke="currentColor" stroke-width="2"/></svg>'
 
 
-def footer():
+def footer(path="/"):
+    if path in ("/rentals", "/tour", "/lease-to-own", "/credit-help"):
+        bar = '<a href="/tour">Request a tour</a>'
+    elif path in ("/residents", "/welcome", "/move-out"):
+        bar = f'<a href="{PORTAL}">Pay rent or get a repair</a>'
+    else:
+        bar = '<a href="/rent-estimate">Free rental analysis</a>'
     county_links = "".join(f'<li><a href="/{c["slug"]}">{c["name"]}</a></li>' for c in COUNTIES)
     city_links = "".join(f'<li><a href="/{s}-property-management">{n}</a></li>' for s, n in [("tampa", "Tampa"), ("st-petersburg", "St. Petersburg"), ("riverview", "Riverview"), ("brandon", "Brandon"), ("wesley-chapel", "Wesley Chapel"), ("clearwater", "Clearwater"), ("lakeland", "Lakeland"), ("bradenton", "Bradenton")])
     return f"""</main>
 <footer class="site-footer"><div class="wrap">
   <div class="footer-grid">
     <div class="footer-brand">
-      <img src="/assets/logo.png" alt="Real Estate Management Partners" width="150" height="99">
+      <img src="/assets/logo.webp" alt="Real Estate Management Partners" width="150" height="99" loading="lazy">
       <p><strong>{BRAND}</strong><br>Licensed real estate broker<br>{ADDRESS}<br><a href="{TEL}">{PHONE}</a><br><a href="mailto:{EMAIL}">{EMAIL}</a></p>
     </div>
     <div><h2>Owners</h2><ul>
       <li><a href="/owners">Property management</a></li>
       <li><a href="/rent-estimate">Free rental analysis</a></li>
       <li><a href="/owners#switching">Switching managers</a></li>
+      <li><a href="/pricing">Pricing</a></li>
+      <li><a href="/sample-owner-report">Sample owner report</a></li>
+      <li><a href="/book-a-call">Book a call</a></li>
+      <li><a href="/owner-partners">Lenders and home services</a></li>
+      <li><a href="/agents">For agents</a></li>
+      <li><a href="/refer">Refer someone</a></li>
+      <li><a href="/newsletters/">Newsletters</a></li>
       <li><a href="{PORTAL}">Owner login</a></li>
       <li><a href="/resources/">Owner resources</a></li>
       <li><a href="/net-income-calculator">Net income calculator</a></li>
-      <li><a href="{FOR_SALE}">Buy or sell a home</a></li>
+      <li><a href="/lease-to-own#request">Buy or sell a home</a></li>
     </ul></div>
     <div><h2>Renters &amp; residents</h2><ul>
       <li><a href="/rentals">Available rentals</a></li>
       <li><a href="{APPLY}">Apply online</a></li>
       <li><a href="/lease-to-own">Lease to own</a></li>
       <li><a href="/residents">Pay rent &amp; repairs</a></li>
+      <li><a href="/tour">Request a tour</a></li>
+      <li><a href="/welcome">New resident welcome guide</a></li>
+      <li><a href="/move-out">Moving out</a></li>
+      <li><a href="/credit-help">Credit help</a></li>
+      <li><a href="/newsletters/">Newsletters</a></li>
       <li><a href="{PORTAL}">Resident login</a></li>
       <li><a href="/es/alquileres" lang="es">Alquileres en español</a></li>
       <li><a href="/vendors">Vendors</a></li>
@@ -186,7 +224,7 @@ def footer():
     <span>&copy; 2026 {BRAND}</span>
   </div>
 </div></footer>
-<div class="mobile-bar" aria-label="Quick actions"><a href="{TEL}">Call us</a><a href="/rent-estimate">Free rental analysis</a></div>
+<div class="mobile-bar" aria-label="Quick actions"><a href="{TEL}">Call us</a>{bar}</div>
 <script src="/assets/site.js" defer></script>
 <script src="/assets/chat.js" defer></script>
 </body>
@@ -194,8 +232,27 @@ def footer():
 """
 
 
+def auto_schema(path, title, body, have):
+    """Breadcrumbs from the visible trail, plus a Service entry for owner and area pages."""
+    import re
+    out = ""
+    m = re.search(r'<p class="crumbs">(.*?)</p>', body, re.S)
+    if m and "BreadcrumbList" not in have:
+        items = [(html.unescape(n), u.split("#")[0] or "/") for u, n in re.findall(r'<a href="([^"]+)">(.*?)</a>', m[1]) if not u.startswith("/#")]
+        items.append((html.unescape(re.sub(r"<[^>]+>", "", m[1].rsplit("/ ", 1)[-1])).strip(), path))
+        out += '<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": i + 1, "name": n, "item": DOMAIN + u} for i, (n, u) in enumerate(items)]}) + "</script>\n"
+    if path == "/owners" or path.endswith("-property-management"):
+        area = re.search(r"<h1>(.*?) property management</h1>", body)
+        out += '<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@type": "Service", "serviceType": "Property management",
+            "name": title.split(" | ")[0], "url": DOMAIN + path, "provider": {"@type": "RealEstateAgent", "@id": DOMAIN + "/#business", "name": BRAND},
+            "areaServed": (area[1] + ", FL") if area else [c["name"] + ", FL" for c in COUNTIES]}) + "</script>\n"
+    return out
+
+
 def page(path, title, desc, body, extra_head="", lang="en"):
-    return head(title, desc, path, lang) + extra_head + header(path) + body + footer()
+    extra_head += auto_schema(path, title, body, extra_head)
+    return head(title, desc, path, lang) + extra_head + header(path) + body + footer(path)
 
 
 def analysis_form(form_name="rental-analysis", heading="Get a free rental analysis", compact=False):
@@ -207,15 +264,15 @@ def analysis_form(form_name="rental-analysis", heading="Get a free rental analys
   <input type="hidden" name="source" value="{form_name}">
   <input type="hidden" name="subject" value="New owner lead: rental analysis request">
   <p class="hp"><label>Leave this blank <input name="bot-field"></label></p>
-  <div class="field-row">
+  <div data-step="2"><div class="field-row">
     <div class="field"><label for="{form_name}-first">First name</label><input id="{form_name}-first" name="first_name" required autocomplete="given-name"></div>
     <div class="field"><label for="{form_name}-last">Last name</label><input id="{form_name}-last" name="last_name" required autocomplete="family-name"></div>
   </div>
   <div class="field-row">
     <div class="field"><label for="{form_name}-phone">Phone</label><input id="{form_name}-phone" name="phone" type="tel" required autocomplete="tel"></div>
     <div class="field"><label for="{form_name}-email">Email</label><input id="{form_name}-email" name="email" type="email" required autocomplete="email"></div>
-  </div>
-  <div class="field"><label for="{form_name}-address">Rental property address</label><input id="{form_name}-address" name="property_address" required autocomplete="street-address"></div>
+  </div></div>
+  <div data-step="1"><div class="field"><label for="{form_name}-address">Rental property address</label><input id="{form_name}-address" name="property_address" required autocomplete="street-address"></div>
   <div class="field-row">
     <div class="field"><label for="{form_name}-type">Property type</label><select id="{form_name}-type" name="property_type"><option>Single-family home</option><option>Condo or townhome</option><option>Duplex to fourplex</option><option>Small apartment building</option><option>Other</option></select></div>
     <div class="field"><label for="{form_name}-status">Right now it is</label><select id="{form_name}-status" name="status"><option>Vacant</option><option>Rented, self-managed</option><option>Rented, with another manager</option><option>Owner-occupied</option></select></div>
@@ -223,7 +280,7 @@ def analysis_form(form_name="rental-analysis", heading="Get a free rental analys
   <div class="field-row">
     <div class="field"><label for="{form_name}-beds">Bedrooms</label><select id="{form_name}-beds" name="bedrooms"><option value="">Not sure</option><option value="0">Studio</option><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option value="6">6+</option></select></div>
     <div class="field"><label for="{form_name}-baths">Bathrooms</label><select id="{form_name}-baths" name="bathrooms"><option value="">Not sure</option><option>1</option><option>1.5</option><option selected>2</option><option>2.5</option><option>3</option><option value="3.5">3.5+</option></select></div>
-  </div>
+  </div></div>
   <button class="btn btn-primary" type="submit">Request my free analysis</button>
   <p class="form-status fine" role="status"></p>
   <p class="fine">{BRAND}, licensed real estate broker, {PHONE}. We use your details only to respond to this request.</p>
@@ -255,6 +312,7 @@ OWNER_FAQ = [
 # ---------------------------------------------------------------- pages
 
 def home():
+    from growth import listings_block
     doors = f"""
 <section class="band" aria-labelledby="doors-h"><div class="wrap">
   <div class="section-head"><h2 id="doors-h">Start here</h2><p class="lead">Owners, renters and current residents each have their own door.</p></div>
@@ -307,6 +365,16 @@ def home():
   </ol>
 </div></section>
 
+<section class="band" aria-labelledby="homes-h"><div class="wrap"><div class="section-head"><h2 id="homes-h">Homes for rent now</h2></div>{listings_block(3)}<div class="btn-row"><a class="btn btn-outline" href="/rentals">See all rentals</a></div></div></section>
+<section aria-labelledby="extras-h"><div class="wrap">
+  <div class="section-head"><h2 id="extras-h">Help with everything around the rental</h2><p class="lead">From the first utility bill to the next repair, start here.</p></div>
+  <div class="cols-3">
+    <div class="panel"><h3>Just moved in?</h3><p>Set up utilities, internet and renters insurance with one checklist. Pizza is on us.</p><p class="fine">A $15 Domino's gift card will be emailed to you upon move-in. One per household.</p><p><a href="/welcome">Open the welcome guide</a></p></div>
+    <div class="panel"><h3>Own a rental?</h3><p>Ask us for an introduction to a lender, an A/C company, internet service or other home services.</p><p><a href="/owner-partners">See owner partners</a></p></div>
+    <div class="panel"><h3>Do great work?</h3><p>We work with licensed, insured local trades. Apply to join our vendor list.</p><p><a href="/vendors">Become a vendor</a></p></div>
+  </div>
+</div></section>
+
 <section id="areas" aria-labelledby="areas-h"><div class="wrap">
   <div class="section-head"><h2 id="areas-h">Where we manage</h2><p class="lead">Five counties around Tampa Bay, all within reach of our downtown Tampa office.</p></div>
   {areas_block()}
@@ -314,9 +382,8 @@ def home():
 
 <section class="band" aria-labelledby="proof-h"><div class="wrap cols-2">
   <div>
-    <h2 id="proof-h" class="visually-hidden">What owners say</h2>
-    <p class="quote">&ldquo;Professionalism, quality, responsiveness.&rdquo;</p>
-    <p class="quote-by">Mark Dejalar, Google review</p>
+    <h2 id="proof-h">See our Google reviews</h2>
+    <p class="lead">Read what people say about working with us, or leave a review of your own.</p>
     <div class="btn-row"><a class="btn btn-outline" href="{GOOGLE_REVIEWS}">Read our Google reviews</a><a class="btn btn-outline" href="{WRITE_REVIEW}">Write a review</a></div>
   </div>
   <div class="panel">
@@ -332,6 +399,7 @@ def home():
 
 
 def owners():
+    from growth import owner_cards
     services = "".join(f'<div class="panel"><h3>{t}</h3><p>{d}</p></div>' for t, d in SERVICES)
     body = f"""
 <div class="page-head"><div class="wrap">
@@ -347,6 +415,7 @@ def owners():
     <div class="panel"><h3>Resident app</h3><p>Residents pay rent and report repairs from their phone, which means fewer missed payments and fewer surprises.</p></div>
   </div>
 </div></section>
+{owner_cards()}
 <section class="dark" id="switching"><div class="wrap cols-2">
   <div><h2>Switching managers</h2><p>Most owners who switch tell us they waited too long. The process is straightforward, and your residents keep living there and paying rent the whole time.</p>
   <p>Check your current management agreement for its notice period and any termination terms before you give notice. We can review it with you.</p></div>
@@ -394,6 +463,7 @@ def rent_estimate():
 
 
 def rentals():
+    from growth import listings_block
     body = f"""
 <div class="page-head"><div class="wrap">
   <p class="crumbs"><a href="/">Home</a> / Rentals</p>
@@ -401,12 +471,13 @@ def rentals():
   <p class="lead">Browse current homes with photos, rent, beds, baths and move-in dates, then apply online.</p>
   <div class="btn-row"><a class="btn btn-primary" href="{RENTALS}">See all available rentals</a><a class="btn btn-outline" href="{APPLY}">Apply online</a></div>
 </div></div>
-<section><div class="wrap cols-2">
+<section><div class="wrap"><div class="section-head"><h2>Available now</h2><p>Updated automatically from our leasing system.</p></div>{listings_block()}</div></section>
+<section class="band"><div class="wrap cols-2">
   <div>
     <h2>How renting with us works</h2>
     <ol class="steps">
       <li><div><h3>Find a home</h3><p>Browse the listings and note the move-in date and requirements for each home.</p></div></li>
-      <li><div><h3>Tour it</h3><p>Use the listing's contact option or call {PHONE} to set up a showing.</p></div></li>
+      <li><div><h3>Tour it</h3><p><a href="/tour">Request a tour</a> or call {PHONE}.</p></div></li>
       <li><div><h3>Apply online</h3><p>One application per adult. Fees are shown before you pay.</p></div></li>
       <li><div><h3>Sign and move in</h3><p>Once approved, sign your lease online, pay move-in funds and set up the Resident Center app.</p></div></li>
     </ol>
@@ -422,7 +493,7 @@ def rentals():
     ])}
   </div>
 </div></section>
-<section class="band"><div class="wrap cols-2">
+<section><div class="wrap cols-2">
   <div><h2>Get new listings first</h2><p>Tell us what you're looking for and we'll email you when a matching home becomes available.</p></div>
   <form class="card-form" name="rental-alerts" method="POST" action="/thank-you" data-netlify="true" netlify-honeypot="bot-field" data-ajax>
     <input type="hidden" name="form-name" value="rental-alerts">
@@ -462,8 +533,9 @@ def residents():
   <div class="panel"><h3>Request a repair</h3><p>Describe the problem, add photos and tell us the best times to enter. You'll get updates as it is scheduled and completed.</p><p><a href="{PORTAL}">Submit a request</a></p></div>
   <div class="panel"><h3>Get the app</h3><p>The Resident Center app, powered by Buildium, puts rent, repairs and messages on your phone.</p><p><a href="{IOS_APP}">iPhone</a> &nbsp; <a href="{ANDROID_APP}">Android</a></p></div>
 </div></section>
+<section style="padding-top:0"><div class="wrap"><div class="notice"><p><strong>New here?</strong> The <a href="/welcome">welcome guide</a> covers utilities, internet, renters insurance and your move-in pizza gift card.</p><p class="fine">A $15 Domino's gift card will be emailed to you upon move-in. One per household.</p></div></div></section>
 <section class="band" id="moving-out"><div class="wrap cols-2">
-  <div><h2>Moving out</h2><p>Your lease lists the notice you need to give. Send it in writing and plan your move-out inspection with us.</p></div>
+  <div><h2>Moving out</h2><p>Your lease lists the notice you need to give. Send it in writing and plan your move-out inspection with us.</p><p><a href="/move-out">See the move-out checklist</a></p></div>
   <ul class="checklist">
     <li><strong>Give written notice</strong>As required by your lease, and include your move-out date.</li>
     <li><strong>Share your forwarding address</strong>Florida law uses it for deposit notices, so give it to us in writing.</li>
@@ -481,6 +553,7 @@ def residents():
 
 
 def county(c):
+    from local import tips
     cities = "".join(f"<li>{x}</li>" for x in c["cities"])
     others = "".join(f'<li><a href="/{o["slug"]}">{o["name"]}</a></li>' for o in COUNTIES if o is not c)
     services = "".join(f"<li><strong>{t}</strong>{d}</li>" for t, d in SERVICES)
@@ -503,10 +576,11 @@ def county(c):
   <div><h2>Full-service management in {c["short"]}</h2><p>The same team and the same standards across every county: one point of contact, online statements and a resident app that keeps rent and repairs moving.</p><p><a href="/owners">All owner services</a></p></div>
   <ul class="checklist">{services}</ul>
 </div></section>
-<section><div class="wrap"><h2>Other areas</h2><ul class="checklist cols-2" style="max-width:720px">{others}</ul></div></section>
+{tips(c["slug"], c["short"])}
+<section class="band"><div class="wrap"><h2>Other areas</h2><ul class="checklist cols-2" style="max-width:720px">{others}</ul></div></section>
 """
     return page("/" + c["slug"], f"{c['name']} Property Management | Real Estate Management Partners",
-                f"Property management in {', '.join(c['cities'][:4])} and across {c['name']}, FL. Leasing, rent collection, maintenance and owner statements from a local broker.", body)
+                f"Property management in {', '.join(c['cities'][:4])} and across {c['name']}, FL. Local broker, free rental analysis.", body)
 
 
 def about():
@@ -522,7 +596,7 @@ def about():
     <p>We are a licensed Florida real estate brokerage led by Noah B. Bressack, Broker/Partner. Our office is in downtown Tampa, and our team is reachable by phone or email seven days a week.</p>
     <p>We are members of NARPM, the National Association of Residential Property Managers, and of the Realtor&reg; association.</p>
     <h2 style="margin-top:2rem">Contact</h2>
-    <p><strong>{BRAND}</strong><br>Licensed real estate broker<br>{ADDRESS}<br>Phone: <a href="{TEL}">{PHONE}</a><br>Email: <a href="mailto:{EMAIL}">{EMAIL}</a><br>Listings: <a href="mailto:{LISTINGS_EMAIL}">{LISTINGS_EMAIL}</a></p>
+    <p><strong>{BRAND}</strong><br>Licensed real estate broker<br>{ADDRESS}<br>Phone: <a href="{TEL}">{PHONE}</a><br>Email: <a href="mailto:{EMAIL}">{EMAIL}</a></p>
     <p><a href="{GOOGLE_REVIEWS}">Read our Google reviews</a> &nbsp; <a href="{WRITE_REVIEW}">Write a review</a></p>
   </div>
   <form class="card-form" name="contact" method="POST" action="/thank-you" data-netlify="true" netlify-honeypot="bot-field" data-ajax>
@@ -548,16 +622,21 @@ def about():
 
 
 def lease_to_own():
+    from growth import form, fld, contact
+    f = "bs"
+    ask = form("buy-sell-request", "Tell us what you're looking for", "New buyer, seller or lease-to-own lead", fld(f, "interest", "I'm interested in", options=["Lease to own", "Buying a home", "Buying a rental", "Selling a home"]) + contact(f) + fld(f, "area", "City or area") + fld(f, "budget", "Monthly budget or price range", required=False) + fld(f, "message", "Anything else we should know", "area", False), "Send my request")
     body = f"""
 <div class="page-head"><div class="wrap">
   <p class="crumbs"><a href="/">Home</a> / Lease to own</p>
   <h1>Rent now, with a path to buy</h1>
   <p class="lead">On select homes, a lease-to-own agreement lets you live in the home while working toward buying it.</p>
-  <div class="btn-row"><a class="btn btn-primary" href="{LEASE_TO_OWN}">See lease-to-own homes</a><a class="btn btn-outline" href="{TEL}">Call {PHONE}</a></div>
+  <div class="btn-row"><a class="btn btn-primary" href="#request">Ask what's available</a><a class="btn btn-outline" href="{TEL}">Call {PHONE}</a></div>
 </div></div>
-<section><div class="wrap cols-2">
-  <div><h2>How it works</h2><p>Each lease-to-own home has its own terms for the purchase price, the option period and any option fee. We walk you through them before you sign, and we recommend reviewing the agreement with your own attorney or lender.</p></div>
-  <div class="notice"><p>Thinking about buying outright instead? Our brokerage also helps buyers and sellers. <a href="{FOR_SALE}">See homes for sale</a>.</p></div>
+<section id="request"><div class="wrap cols-2">
+  <div><h2>How lease to own works</h2><p>Each home has its own terms for the purchase price, the option period and any option fee. We walk you through them before you sign, and we recommend reviewing the agreement with your own attorney or lender.</p>
+  <h2 style="margin-top:2rem">Buying or selling?</h2><p>Our brokerage also helps buyers and sellers across Tampa Bay, including investors looking for their next rental. Tell us what you need and we'll follow up.</p>
+  <p><a href="/credit-help">Working on your credit first?</a></p></div>
+  {ask}
 </div></section>
 """
     return page("/lease-to-own", "Lease to Own Homes in Tampa Bay | Real Estate Management Partners",
@@ -584,7 +663,7 @@ def privacy():
 <section><div class="wrap">
   <p>This policy explains what {BRAND} collects through this website and how we use it.</p>
   <h2>What we collect</h2>
-  <p>When you fill out a form or use the help chat, we collect what you enter, such as your name, phone, email, property address and message. We also collect basic, non-identifying site usage information to understand how the site is used.</p>
+  <p>When you fill out a form or use the help chat, we collect what you enter, such as your name, phone, email, property address and message. With each form we also record the first page you visited, the website that sent you and any ad campaign name, so we know which marketing works. We also collect basic, non-identifying site usage information to understand how the site is used.</p>
   <h2>How we use it</h2>
   <p>We use your information to respond to your request, provide rental analyses and management proposals, send listing alerts you ask for, and operate our business. We do not sell your personal information.</p>
   <h2>Texts and calls</h2>
@@ -604,7 +683,12 @@ def thank_you():
   <h1>Thanks, we have your request</h1>
   <p class="lead">A member of our team will follow up using the details you gave. If it's urgent, call <a href="{TEL}">{PHONE}</a>.</p>
   <div class="btn-row"><a class="btn btn-primary" href="/">Back to home</a><a class="btn btn-outline" href="/rentals">Browse rentals</a></div>
-</div></div>"""
+</div></div>
+<section><div class="wrap cols-3">
+  <div class="panel"><h2 style="font-size:var(--step-1)">Own a rental?</h2><p>See what you'd keep each month after costs.</p><p><a href="/net-income-calculator">Try the calculator</a></p></div>
+  <div class="panel"><h2 style="font-size:var(--step-1)">Prefer to talk?</h2><p>Pick a day and time for a call about your rental.</p><p><a href="/book-a-call">Book a call</a></p></div>
+  <div class="panel"><h2 style="font-size:var(--step-1)">Know someone we can help?</h2><p>Introduce a rental owner or someone looking for a home.</p><p><a href="/refer">Make an introduction</a></p></div>
+</div></section>"""
     return page("/thank-you", "Thank You | Real Estate Management Partners", "We received your request.", body)
 
 
@@ -634,6 +718,10 @@ REDIRECTS_T = """# Old Wix URLs -> new pages (county page URLs are unchanged)
 /rental-search        /rentals         301
 /home                 /                301
 /property-management  /owners          301
+/for-owners           /owners          301
+/lease-purchase-properties  /lease-to-own  301
+/contact              /about-contact   301
+/properties-for-sale  /lease-to-own    301
 {extra_redirects}/blog                 /resources/      301
 /blog/*               /resources/      301
 /post/*               /resources/      301
@@ -657,6 +745,9 @@ def _v(f):
 
 def write(path, content):
     if path.endswith(".html"):
+        import re
+        src = "".join(f'<input type="hidden" name="{n}">' for n in ("first_page", "came_from", "campaign"))
+        content = re.sub(r'(<form\b[^>]*data-ajax[^>]*>)', lambda m: m.group(1) + src, content)
         for f in ("site.css", "site.js", "chat.js"):
             content = content.replace(f"/assets/{f}\"", f"/assets/{f}?v={_v(f)}\"")
     full = os.path.join(OUT, path.lstrip("/"))
@@ -687,14 +778,14 @@ def main():
     import extra
     for path, html_out in extra.all_pages():
         fname = path.strip("/") + (".html" if path.count("/") > 1 or path.startswith("/es/") else ".html")
-        if path == "/resources":
-            fname = "resources/index.html"
+        if path in ("/resources", "/newsletters"):
+            fname = path.strip("/") + "/index.html"
         write(fname, html_out)
     write("_redirects", REDIRECTS_T.replace("{extra_redirects}", extra.redirects()))
     write("_headers", HEADERS)
     robots = ("User-agent: *\nAllow: /\nSitemap: " + DOMAIN + "/sitemap.xml\n") if LAUNCH else "User-agent: *\nDisallow: /\n"
     write("robots.txt", robots)
-    urls = ["/", "/owners", "/rent-estimate", "/rentals", "/residents", "/about-contact", "/lease-to-own",
+    urls = ["/", "/resources/", "/owners", "/rent-estimate", "/rentals", "/residents", "/welcome", "/owner-partners"] + [p for p, _ in __import__("growth").growth_pages() + __import__("news").news_pages() if p != "/newsletters"] + ["/newsletters/"] + ["/about-contact", "/lease-to-own",
             "/accessibility", "/privacy", "/vendors", "/net-income-calculator", "/why-hire-a-property-manager",
             "/es/alquileres", "/es/residentes"] + ["/" + c["slug"] for c in COUNTIES] + [p for p, _ in __import__("extra").all_pages() if p.startswith("/resources/") or p.endswith("-property-management")]
     sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + \

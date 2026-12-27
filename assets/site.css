@@ -290,3 +290,23 @@ a.resource .go { font-weight: 700; color: var(--gulf); text-decoration: underlin
 .estimate-num { font-family: var(--font-display); font-weight: 700; font-size: clamp(2.6rem, 6vw, 3.4rem); color: var(--gulf); line-height: 1.05; margin: 0.25rem 0 0.75rem; }
 .estimate-num span { font-size: 1.1rem; color: var(--slate); font-weight: 600; margin-left: 0.2rem; }
 .estimate { scroll-margin-top: 110px; } .card-form:has(.estimate) { align-self: start; }
+
+/* Live listings */
+.listings { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.5rem; }
+.listing { border: 1px solid var(--mist); border-radius: var(--radius-l); overflow: hidden; background: var(--white); display: flex; flex-direction: column; }
+.listing img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; background: var(--mist); }
+.listing-body { padding: 1.25rem; display: flex; flex-direction: column; flex: 1; }
+.listing-body p { margin: 0 0 0.35rem; }
+.listing h3 { font-size: 1.15rem; margin: 0 0 0.25rem; }
+.listing-rent { font-weight: 700; color: var(--gulf); font-size: 1.25rem; }
+.listing-links { display: flex; flex-wrap: wrap; gap: 0.6rem 1.1rem; align-items: center; margin-top: auto; padding-top: 0.75rem; }
+.listing-links .btn { width: 100%; text-align: center; }
+
+/* Sample report */
+.report { border: 1px solid var(--mist); border-radius: var(--radius-l); padding: clamp(1.25rem, 3vw, 2.5rem); }
+.report-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 1rem; }
+.report-num { font-family: var(--font-display); font-size: 2.4rem; font-weight: 700; margin: 0; color: var(--gulf); line-height: 1.1; }
+
+/* Two-step owner form */
+[hidden] { display: none !important; }
+.step-back { font: inherit; font-size: var(--step--1); background: none; border: 0; padding: 0.4rem 0; margin-bottom: 0.5rem; color: var(--gulf); text-decoration: underline; cursor: pointer; }
