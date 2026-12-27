@@ -86,7 +86,8 @@ def welcome_page():
 <div class="page-head"><div class="wrap">
   <p class="crumbs"><a href="/">Home</a> / <a href="/residents">Residents</a> / Welcome guide</p>
   <h1>Welcome home</h1>
-  <p class="lead">Everything to set up before and after you get your keys, in one place. And your first pizza is on us.</p>
+  <p class="lead">Everything to set up before and after you get your keys, in one place. And pizza is on us.</p>
+  <p class="fine">A $15 Domino's gift card will be emailed to you upon move-in. One per household.</p>
   <div class="btn-row"><a class="btn btn-primary" href="{PORTAL}">Set up the Resident Center</a></div>
 </div></div>
 <section><div class="wrap cols-2">
@@ -115,7 +116,7 @@ def welcome_page():
 </div></section>
 {directory}
 <section><div class="wrap cols-2">
-  <div class="panel"><h2>Pizza on us</h2><p>Moving day is long enough without cooking. Once you've moved in, look for your welcome message from us with how to claim your pizza.</p></div>
+  <div class="panel"><h2>Pizza on us</h2><p>Moving day is long enough without cooking. Dinner's on us.</p><p class="fine">A $15 Domino's gift card will be emailed to you upon move-in. One per household.</p></div>
   <div class="notice warn"><p><strong>Something urgent?</strong> For fire, a gas smell or anyone in danger, call 911 first. For flooding, no water, or no heat or A/C, call us right away at <a href="{TEL}">{PHONE}</a>. For everything else, <a href="{PORTAL}">request a repair online</a>.</p></div>
 </div></section>"""
     return "/welcome", page("/welcome", "New Resident Welcome Guide | Real Estate Management Partners",
