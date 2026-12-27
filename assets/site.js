@@ -9,6 +9,31 @@
   });
 })();
 
+// Owner lead form: ask about the home first, then for contact details. Without JavaScript every field shows at once.
+(function () {
+  document.querySelectorAll('form[data-estimate]').forEach(function (form) {
+    var one = form.querySelector('[data-step="1"]'), two = form.querySelector('[data-step="2"]'), send = form.querySelector('[type="submit"]');
+    if (!one || !two || !send) return;
+    two.parentNode.insertBefore(one, two);
+    var next = document.createElement('button'), back = document.createElement('button');
+    next.type = back.type = 'button'; next.className = 'btn btn-primary'; next.textContent = 'See my rent estimate';
+    back.className = 'step-back'; back.textContent = 'Back to the home';
+    one.appendChild(next); two.insertBefore(back, two.firstChild);
+    var show = function (n, focus) {
+      one.hidden = n !== 1; two.hidden = send.hidden = n !== 2;
+      if (focus) (n === 1 ? one : two).querySelector('input').focus();
+    };
+    var go = function () {
+      var bad = [].find.call(one.querySelectorAll('input, select'), function (el) { return !el.checkValidity(); });
+      if (bad) bad.reportValidity(); else show(2, true);
+    };
+    next.addEventListener('click', go);
+    back.addEventListener('click', function () { show(1, true); });
+    one.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); go(); } });
+    show(1);
+  });
+})();
+
 // Forms: submit to Netlify Forms without leaving the page, then go to the thank-you page.
 (function () {
   document.querySelectorAll('form[data-ajax]').forEach(function (form) {
@@ -108,7 +133,7 @@ function addSource(form) {
       if (!d.listings.length) { box.appendChild(make('p', '', 'No homes are listed right now. Sign up for new-listing alerts on our rentals page and we will email you.')); return; }
       d.listings.slice(0, Number(box.dataset.limit) || d.listings.length).forEach(function (h) {
         var c = make('article', 'listing');
-        if (h.image) { var i = make('img'); i.src = h.image; i.alt = 'Photo of ' + h.title; i.loading = 'lazy'; c.appendChild(i); }
+        if (h.image) { var i = make('img'); i.src = '/.netlify/images?w=720&q=70&url=' + encodeURIComponent(h.image); i.width = 720; i.height = 540; i.onerror = function () { i.onerror = null; i.src = h.image; }; i.alt = 'Photo of ' + h.title; i.loading = 'lazy'; c.appendChild(i); }
         var b = make('div', 'listing-body');
         b.appendChild(make('p', 'listing-rent', '$' + h.rent.toLocaleString('en-US') + ' a month'));
         b.appendChild(make('h3', '', h.title));

@@ -81,7 +81,7 @@ def sample_report():
 <section class="band"><div class="wrap cols-2"><div><h2>Once your home is rented</h2><p>Your owner portal shows rent, repairs, statements and documents at any time, and you get a monthly statement.</p>
 <p>Before you sign, we agree on which updates you'll get and how often.</p><div class="btn-row"><a class="btn btn-primary" href="/book-a-call">Talk to us about your rental</a></div></div>
 {analysis_form("sample-report")}</div></section>"""
-    return out("/sample-owner-report", "Sample Owner Report", "See a sample rental owner update: views, questions, tours, applications and next steps.", body)
+    return out("/sample-owner-report", "Sample Owner Report", "See a sample update for Tampa Bay rental owners, with listing views, questions, tours, applications and what we suggest next.", body)
 
 
 def book_call():
@@ -90,7 +90,7 @@ def book_call():
     body = top("Book a call about your rental", "Pick a time that suits you. We'll confirm it by phone or email.", "Book a call", ("/owners", "Owners")) + two(
         "<h2>What we'll cover</h2>" + checks([("Your home", "What it could rent for and what would help it rent faster."), ("Your goals", "Whether you want steady income, less work or a plan to sell later."), ("Our fees", "What we charge, what's included and what isn't."), ("Next steps", "A written proposal if you'd like one. No pressure to sign.")]) + f'<p style="margin-top:1.5rem">Need an answer now? Call <a href="{TEL}">{PHONE}</a>.</p>',
         form("book-call", "Choose a time", "New owner lead: call request", fields, "Request this time", "This is a request. Your call is set once we confirm it."))
-    return out("/book-a-call", "Book a Call", "Request a call with a local Tampa Bay property manager about your rental.", body)
+    return out("/book-a-call", "Book a Call", "Pick a day and time to talk with a local Tampa Bay property manager about your rental. Get answers on rent, fees and switching managers.", body)
 
 
 def pricing():
@@ -98,7 +98,7 @@ def pricing():
         "<h2>The fees to ask any manager about</h2>" + checks([("Monthly management", "Usually a percentage of the rent. Ask whether it applies when the home is empty."), ("Leasing", "For marketing, tours, screening and the lease when a new resident moves in."), ("Lease renewal", "Ask if there's a charge when a resident stays."), ("Repairs", "Ask about markups, and when you'll be asked to approve the cost."), ("Ending the agreement", "Ask about the notice period and any fee to leave.")]),
         "<h2>What you'll get from us</h2>" + checks([("One written proposal", "Every fee, what it covers and when it applies."), ("Your approval limit", "You choose the repair amount that needs your OK."), ("A rent estimate", "So you can see what you'd keep each month.")]) + '<p style="margin-top:1.5rem">Want to run your own numbers? Try the <a href="/net-income-calculator">net income calculator</a>.</p>')
     body += f'<section class="band"><div class="wrap cols-2"><div><h2>Get your quote</h2><p>Tell us about the home. You\'ll see an estimated rent, and we\'ll follow up with your proposal.</p></div>{analysis_form("pricing")}</div></section>'
-    return out("/pricing", "Property Management Pricing", "Understand property management fees and get a written quote for your Tampa Bay rental.", body)
+    return out("/pricing", "Property Management Pricing", "See which property management fees to ask about, what's included, and how to get a written quote with an instant rent estimate for your Tampa Bay home.", body)
 
 
 def agents():
@@ -107,7 +107,7 @@ def agents():
     body = top("Agents: send us the rental, keep the sale", "When your client needs a property manager, we handle the rental. When they're ready to sell, we send them back to you.", "For agents") + two(
         "<h2>How it works</h2>" + steps([("Introduce your client", "Send us the details, or ask us to join a call."), ("We take care of the rental", "Marketing, screening, rent, repairs and reports."), ("You stay their agent", "We note you as the agent on file and tell you if your client asks about selling.")]) + "<h2 style=\"margin-top:2rem\">Good times to call us</h2>" + checks([("The listing isn't selling", "Renting can cover costs while your client waits."), ("Your buyer is an investor", "We can estimate the rent before they make an offer."), ("Your client is moving away", "They keep the home and leave the work to us.")]),
         form("agent-referral", "Refer a client", "New owner lead: agent referral", fields, "Send referral", "Any referral fee is agreed in writing between brokerages.", "My client has agreed to be contacted, or I'd like REMP to contact me first."))
-    return out("/agents", "For Real Estate Agents", "Tampa Bay agents: refer a rental owner or investor and stay their agent for the sale.", body)
+    return out("/agents", "For Real Estate Agents", "Tampa Bay real estate agents: refer a rental owner or investor client to a licensed property manager and stay their agent for the sale.", body)
 
 
 def refer():
@@ -125,7 +125,7 @@ def tour():
     body = top("Request a tour", "Tell us which home you'd like to see and when. We'll confirm the time with you.", "Request a tour", ("/rentals", "Rentals")) + two(
         "<h2>Before you visit</h2>" + checks([("Wait for a confirmation", "Please don't go to the home until we've confirmed, since someone may live there."), ("Bring photo ID", "We may ask for it at the tour."), ("Know the total cost", "Ask about the deposit, application fee, utilities and pet rules for that home.")]) + f'<div class="notice warn" style="margin-top:1.5rem"><p><strong>Never pay to see a home.</strong> We don\'t ask for wire transfers, gift cards or payment apps to tour or hold a home. Not sure it\'s us? Call <a href="{TEL}">{PHONE}</a>.</p></div>',
         form("tour-request", "Choose a time", "New renter lead: tour request", fields, "Request a tour", "We follow fair housing law and use the same written criteria for every applicant."))
-    return out("/tour", "Request a Tour", "Request a tour of a Tampa Bay rental home managed by Real Estate Management Partners.", body)
+    return out("/tour", "Request a Tour", "Request a tour of a rental home in Tampa, St. Petersburg, Riverview or nearby. Choose a day and time and we'll confirm it with you.", body)
 
 
 def move_out():
@@ -165,7 +165,7 @@ SITUATIONS = [
 def situation(slug, card, h1, lead, points, plan):
     body = top(h1, lead, card.rstrip("?"), ("/owners", "Owners"), '<a class="btn btn-primary" href="/book-a-call">Book a call</a><a class="btn btn-outline" href="/sample-owner-report">See a sample report</a>') + two(f"<h2>What matters most</h2>{checks(points)}", f"<h2>How to get started</h2>{steps(plan)}")
     body += f'<section class="band"><div class="wrap cols-2"><div><h2>Start with the rent</h2><p>Enter the address for an instant estimate. A local manager follows up with a full analysis and written quote.</p><p>Prefer to talk? Call <a href="{TEL}">{PHONE}</a>.</p></div>{analysis_form(slug)}</div></section>'
-    return out("/" + slug, h1, lead, body)
+    return out("/" + slug, h1.rstrip("?"), lead + " Local Tampa Bay property management and a free rent estimate.", body)
 
 
 def owner_cards():

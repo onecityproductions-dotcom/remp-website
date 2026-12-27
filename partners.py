@@ -142,7 +142,11 @@ def welcome_page():
     <tbody>
       <tr><th scope="row">Electricity</th><td>Tampa Electric (TECO): Hillsborough and parts of Pasco, Pinellas and Polk<br><a href="https://account.tecoenergy.com/welcome">Start service online</a></td></tr>
       <tr><th scope="row">Electricity</th><td>Duke Energy: much of Pinellas and Pasco<br><a href="https://www.duke-energy.com">duke-energy.com</a></td></tr>
+      <tr><th scope="row">Electricity</th><td>Withlacoochee River Electric Cooperative: parts of Pasco, including Wesley Chapel<br><a href="https://wrec.net/about-wrec">wrec.net</a> or call <a href="tel:+18139799732">(813) 979-9732</a></td></tr>
+      <tr><th scope="row">Electricity, Lakeland</th><td>Lakeland Electric<br><a href="https://lakelandelectric.com/StartingService">How to start service</a>. A deposit is required.</td></tr>
+      <tr><th scope="row">Electricity, Bradenton</th><td>Florida Power &amp; Light (FPL)<br><a href="https://www.fpl.com">fpl.com</a></td></tr>
       <tr><th scope="row">Water, City of Tampa</th><td>City of Tampa Utilities<br><a href="https://www.tampa.gov/city-of-tampa-utilities/start-service">Start service online</a> or call <a href="tel:+18132748811">(813) 274-8811</a>. Allow up to 5 business days.</td></tr>
+      <tr><th scope="row">Water, Hillsborough County</th><td>Hillsborough County Water Resources: areas outside the cities<br><a href="https://hcfl.gov/WRS">Start, stop or move service</a> or call <a href="tel:+18133071000">(813) 307-1000</a></td></tr>
       <tr><th scope="row">Water, St. Petersburg</th><td>City of St. Petersburg<br><a href="https://www.stpete.org/residents/utilities/utilities_account_setup.php">Set up an account</a>. A deposit is required.</td></tr>
       <tr><th scope="row">Water, Pinellas County</th><td>Pinellas County Utilities<br><a href="https://pinellas.gov/request-to-start-utilities-service-form/">Start service online</a> or call <a href="tel:+17274644000">(727) 464-4000</a></td></tr>
     </tbody>

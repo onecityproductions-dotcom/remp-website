@@ -84,9 +84,26 @@ def esc(s):
     return html.escape(s, quote=True)
 
 
+ES = {"/rentals": "/es/alquileres", "/residents": "/es/residentes"}
+NOINDEX = ("/404", "/thank-you")
+GOOGLE_SITE_VERIFICATION = ""  # paste the Search Console code here before launch
+
+
+def short_title(t):
+    long = " | Real Estate Management Partners"
+    if len(t) > 60 and t.endswith(long):
+        t = t[:-len(long)] + " | REMP Tampa Bay"
+    return t if len(t) <= 65 else t.replace(" | REMP Tampa Bay", " | REMP")
+
+
 def head(title, desc, path, lang="en"):
-    robots = "" if LAUNCH else '<meta name="robots" content="noindex, nofollow">\n'
-    canonical = DOMAIN + (path if path != "/" else "/")
+    title = short_title(title)
+    robots = "" if LAUNCH and path not in NOINDEX else '<meta name="robots" content="noindex, nofollow">\n'
+    canonical = DOMAIN + ({"/resources": "/resources/", "/newsletters": "/newsletters/"}.get(path, path))
+    pair = next(((e, s) for e, s in ES.items() if path in (e, s)), None)
+    alt = "".join(f'<link rel="alternate" hreflang="{l}" href="{DOMAIN}{u}">\n' for l, u in (("en", pair[0]), ("es", pair[1]), ("x-default", pair[0]))) if pair else ""
+    if GOOGLE_SITE_VERIFICATION:
+        alt += f'<meta name="google-site-verification" content="{GOOGLE_SITE_VERIFICATION}">\n'
     return f"""<!doctype html>
 <html lang="{lang}">
 <head>
@@ -95,10 +112,13 @@ def head(title, desc, path, lang="en"):
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(desc)}">
 {robots}<link rel="canonical" href="{canonical}">
-<meta property="og:title" content="{esc(title)}">
+{alt}<meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(desc)}">
 <meta property="og:type" content="website">
-<meta property="og:image" content="{DOMAIN}/assets/logo.png">
+<meta property="og:image" content="{DOMAIN}/assets/share.jpg">
+<meta property="og:url" content="{canonical}">
+<meta property="og:site_name" content="{BRAND}">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/assets/favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="preload" href="/assets/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
@@ -111,6 +131,9 @@ def schema():
     data = {
         "@context": "https://schema.org",
         "@type": ["RealEstateAgent", "LocalBusiness"],
+        "@id": DOMAIN + "/#business",
+        "alternateName": "REMP",
+        "image": DOMAIN + "/assets/share.jpg",
         "name": BRAND,
         "url": DOMAIN,
         "logo": DOMAIN + "/assets/logo.png",
@@ -138,7 +161,7 @@ def header(path):
   <span><a href="{TEL}">{PHONE}</a> &nbsp; <a href="mailto:{EMAIL}">Email us</a> &nbsp; <a href="{PORTAL}">Resident &amp; owner login</a> &nbsp; <a href="/es/alquileres" lang="es" hreflang="es">Español</a></span>
 </div></div>
 <header class="site-header"><div class="wrap">
-  <a class="brand" href="/"><img src="/assets/logo-mark.png" alt="" width="62" height="30"><span>Real Estate<br>Management Partners</span></a>
+  <a class="brand" href="/"><img src="/assets/logo-mark.webp" alt="" width="62" height="30"><span>Real Estate<br>Management Partners</span></a>
   <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
   <nav class="nav" id="site-nav" aria-label="Main">{''.join(links)}</nav>
 </div></header>
@@ -149,14 +172,20 @@ def header(path):
 EHO_SVG = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 2 13h4v15h20V13h4L16 3Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11 17h10M11 21h10" stroke="currentColor" stroke-width="2"/></svg>'
 
 
-def footer():
+def footer(path="/"):
+    if path in ("/rentals", "/tour", "/lease-to-own", "/credit-help"):
+        bar = '<a href="/tour">Request a tour</a>'
+    elif path in ("/residents", "/welcome", "/move-out"):
+        bar = f'<a href="{PORTAL}">Pay rent or get a repair</a>'
+    else:
+        bar = '<a href="/rent-estimate">Free rental analysis</a>'
     county_links = "".join(f'<li><a href="/{c["slug"]}">{c["name"]}</a></li>' for c in COUNTIES)
     city_links = "".join(f'<li><a href="/{s}-property-management">{n}</a></li>' for s, n in [("tampa", "Tampa"), ("st-petersburg", "St. Petersburg"), ("riverview", "Riverview"), ("brandon", "Brandon"), ("wesley-chapel", "Wesley Chapel"), ("clearwater", "Clearwater"), ("lakeland", "Lakeland"), ("bradenton", "Bradenton")])
     return f"""</main>
 <footer class="site-footer"><div class="wrap">
   <div class="footer-grid">
     <div class="footer-brand">
-      <img src="/assets/logo.png" alt="Real Estate Management Partners" width="150" height="99">
+      <img src="/assets/logo.webp" alt="Real Estate Management Partners" width="150" height="99" loading="lazy">
       <p><strong>{BRAND}</strong><br>Licensed real estate broker<br>{ADDRESS}<br><a href="{TEL}">{PHONE}</a><br><a href="mailto:{EMAIL}">{EMAIL}</a></p>
     </div>
     <div><h2>Owners</h2><ul>
@@ -198,7 +227,7 @@ def footer():
     <span>&copy; 2026 {BRAND}</span>
   </div>
 </div></footer>
-<div class="mobile-bar" aria-label="Quick actions"><a href="{TEL}">Call us</a><a href="/rent-estimate">Free rental analysis</a></div>
+<div class="mobile-bar" aria-label="Quick actions"><a href="{TEL}">Call us</a>{bar}</div>
 <script src="/assets/site.js" defer></script>
 <script src="/assets/chat.js" defer></script>
 </body>
@@ -206,8 +235,27 @@ def footer():
 """
 
 
+def auto_schema(path, title, body, have):
+    """Breadcrumbs from the visible trail, plus a Service entry for owner and area pages."""
+    import re
+    out = ""
+    m = re.search(r'<p class="crumbs">(.*?)</p>', body, re.S)
+    if m and "BreadcrumbList" not in have:
+        items = [(html.unescape(n), u.split("#")[0] or "/") for u, n in re.findall(r'<a href="([^"]+)">(.*?)</a>', m[1]) if not u.startswith("/#")]
+        items.append((html.unescape(re.sub(r"<[^>]+>", "", m[1].rsplit("/ ", 1)[-1])).strip(), path))
+        out += '<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": i + 1, "name": n, "item": DOMAIN + u} for i, (n, u) in enumerate(items)]}) + "</script>\n"
+    if path == "/owners" or path.endswith("-property-management"):
+        area = re.search(r"<h1>(.*?) property management</h1>", body)
+        out += '<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@type": "Service", "serviceType": "Property management",
+            "name": title.split(" | ")[0], "url": DOMAIN + path, "provider": {"@type": "RealEstateAgent", "@id": DOMAIN + "/#business", "name": BRAND},
+            "areaServed": (area[1] + ", FL") if area else [c["name"] + ", FL" for c in COUNTIES]}) + "</script>\n"
+    return out
+
+
 def page(path, title, desc, body, extra_head="", lang="en"):
-    return head(title, desc, path, lang) + extra_head + header(path) + body + footer()
+    extra_head += auto_schema(path, title, body, extra_head)
+    return head(title, desc, path, lang) + extra_head + header(path) + body + footer(path)
 
 
 def analysis_form(form_name="rental-analysis", heading="Get a free rental analysis", compact=False):
@@ -219,15 +267,15 @@ def analysis_form(form_name="rental-analysis", heading="Get a free rental analys
   <input type="hidden" name="source" value="{form_name}">
   <input type="hidden" name="subject" value="New owner lead: rental analysis request">
   <p class="hp"><label>Leave this blank <input name="bot-field"></label></p>
-  <div class="field-row">
+  <div data-step="2"><div class="field-row">
     <div class="field"><label for="{form_name}-first">First name</label><input id="{form_name}-first" name="first_name" required autocomplete="given-name"></div>
     <div class="field"><label for="{form_name}-last">Last name</label><input id="{form_name}-last" name="last_name" required autocomplete="family-name"></div>
   </div>
   <div class="field-row">
     <div class="field"><label for="{form_name}-phone">Phone</label><input id="{form_name}-phone" name="phone" type="tel" required autocomplete="tel"></div>
     <div class="field"><label for="{form_name}-email">Email</label><input id="{form_name}-email" name="email" type="email" required autocomplete="email"></div>
-  </div>
-  <div class="field"><label for="{form_name}-address">Rental property address</label><input id="{form_name}-address" name="property_address" required autocomplete="street-address"></div>
+  </div></div>
+  <div data-step="1"><div class="field"><label for="{form_name}-address">Rental property address</label><input id="{form_name}-address" name="property_address" required autocomplete="street-address"></div>
   <div class="field-row">
     <div class="field"><label for="{form_name}-type">Property type</label><select id="{form_name}-type" name="property_type"><option>Single-family home</option><option>Condo or townhome</option><option>Duplex to fourplex</option><option>Small apartment building</option><option>Other</option></select></div>
     <div class="field"><label for="{form_name}-status">Right now it is</label><select id="{form_name}-status" name="status"><option>Vacant</option><option>Rented, self-managed</option><option>Rented, with another manager</option><option>Owner-occupied</option></select></div>
@@ -235,7 +283,7 @@ def analysis_form(form_name="rental-analysis", heading="Get a free rental analys
   <div class="field-row">
     <div class="field"><label for="{form_name}-beds">Bedrooms</label><select id="{form_name}-beds" name="bedrooms"><option value="">Not sure</option><option value="0">Studio</option><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option value="6">6+</option></select></div>
     <div class="field"><label for="{form_name}-baths">Bathrooms</label><select id="{form_name}-baths" name="bathrooms"><option value="">Not sure</option><option>1</option><option>1.5</option><option selected>2</option><option>2.5</option><option>3</option><option value="3.5">3.5+</option></select></div>
-  </div>
+  </div></div>
   <button class="btn btn-primary" type="submit">Request my free analysis</button>
   <p class="form-status fine" role="status"></p>
   <p class="fine">{BRAND}, licensed real estate broker, {PHONE}. We use your details only to respond to this request.</p>
@@ -508,6 +556,7 @@ def residents():
 
 
 def county(c):
+    from local import tips
     cities = "".join(f"<li>{x}</li>" for x in c["cities"])
     others = "".join(f'<li><a href="/{o["slug"]}">{o["name"]}</a></li>' for o in COUNTIES if o is not c)
     services = "".join(f"<li><strong>{t}</strong>{d}</li>" for t, d in SERVICES)
@@ -530,10 +579,11 @@ def county(c):
   <div><h2>Full-service management in {c["short"]}</h2><p>The same team and the same standards across every county: one point of contact, online statements and a resident app that keeps rent and repairs moving.</p><p><a href="/owners">All owner services</a></p></div>
   <ul class="checklist">{services}</ul>
 </div></section>
-<section><div class="wrap"><h2>Other areas</h2><ul class="checklist cols-2" style="max-width:720px">{others}</ul></div></section>
+{tips(c["slug"], c["short"])}
+<section class="band"><div class="wrap"><h2>Other areas</h2><ul class="checklist cols-2" style="max-width:720px">{others}</ul></div></section>
 """
     return page("/" + c["slug"], f"{c['name']} Property Management | Real Estate Management Partners",
-                f"Property management in {', '.join(c['cities'][:4])} and across {c['name']}, FL. Leasing, rent collection, maintenance and owner statements from a local broker.", body)
+                f"Property management in {', '.join(c['cities'][:4])} and across {c['name']}, FL. Local broker, free rental analysis.", body)
 
 
 def about():
@@ -631,7 +681,12 @@ def thank_you():
   <h1>Thanks, we have your request</h1>
   <p class="lead">A member of our team will follow up using the details you gave. If it's urgent, call <a href="{TEL}">{PHONE}</a>.</p>
   <div class="btn-row"><a class="btn btn-primary" href="/">Back to home</a><a class="btn btn-outline" href="/rentals">Browse rentals</a></div>
-</div></div>"""
+</div></div>
+<section><div class="wrap cols-3">
+  <div class="panel"><h2 style="font-size:var(--step-1)">Own a rental?</h2><p>See what you'd keep each month after costs.</p><p><a href="/net-income-calculator">Try the calculator</a></p></div>
+  <div class="panel"><h2 style="font-size:var(--step-1)">Prefer to talk?</h2><p>Pick a day and time for a call about your rental.</p><p><a href="/book-a-call">Book a call</a></p></div>
+  <div class="panel"><h2 style="font-size:var(--step-1)">Know someone we can help?</h2><p>Introduce a rental owner or someone looking for a home.</p><p><a href="/refer">Make an introduction</a></p></div>
+</div></section>"""
     return page("/thank-you", "Thank You | Real Estate Management Partners", "We received your request.", body)
 
 
@@ -661,6 +716,10 @@ REDIRECTS_T = """# Old Wix URLs -> new pages (county page URLs are unchanged)
 /rental-search        /rentals         301
 /home                 /                301
 /property-management  /owners          301
+/for-owners           /owners          301
+/lease-purchase-properties  /lease-to-own  301
+/contact              /about-contact   301
+/properties-for-sale  https://remprealestate.com  301
 {extra_redirects}/blog                 /resources/      301
 /blog/*               /resources/      301
 /post/*               /resources/      301
@@ -724,7 +783,7 @@ def main():
     write("_headers", HEADERS)
     robots = ("User-agent: *\nAllow: /\nSitemap: " + DOMAIN + "/sitemap.xml\n") if LAUNCH else "User-agent: *\nDisallow: /\n"
     write("robots.txt", robots)
-    urls = ["/", "/owners", "/rent-estimate", "/rentals", "/residents", "/welcome", "/owner-partners"] + [p for p, _ in __import__("growth").growth_pages() + __import__("news").news_pages()] + ["/about-contact", "/lease-to-own",
+    urls = ["/", "/resources/", "/owners", "/rent-estimate", "/rentals", "/residents", "/welcome", "/owner-partners"] + [p for p, _ in __import__("growth").growth_pages() + __import__("news").news_pages() if p != "/newsletters"] + ["/newsletters/"] + ["/about-contact", "/lease-to-own",
             "/accessibility", "/privacy", "/vendors", "/net-income-calculator", "/why-hire-a-property-manager",
             "/es/alquileres", "/es/residentes"] + ["/" + c["slug"] for c in COUNTIES] + [p for p, _ in __import__("extra").all_pages() if p.startswith("/resources/") or p.endswith("-property-management")]
     sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + \

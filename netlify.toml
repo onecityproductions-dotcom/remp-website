@@ -1,3 +1,7 @@
 [build]
   publish = "dist"
   command = "python3 build.py"
+
+# Shrinks Buildium listing photos before they reach a phone.
+[images]
+  remote_images = ["https://realestatemanagementpartnersllc\\.managebuilding\\.com/Resident/api/public/files/download.*"]

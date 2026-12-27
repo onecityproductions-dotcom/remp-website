@@ -306,3 +306,7 @@ a.resource .go { font-weight: 700; color: var(--gulf); text-decoration: underlin
 .report { border: 1px solid var(--mist); border-radius: var(--radius-l); padding: clamp(1.25rem, 3vw, 2.5rem); }
 .report-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 1rem; }
 .report-num { font-family: var(--font-display); font-size: 2.4rem; font-weight: 700; margin: 0; color: var(--gulf); line-height: 1.1; }
+
+/* Two-step owner form */
+[hidden] { display: none !important; }
+.step-back { font: inherit; font-size: var(--step--1); background: none; border: 0; padding: 0.4rem 0; margin-bottom: 0.5rem; color: var(--gulf); text-decoration: underline; cursor: pointer; }

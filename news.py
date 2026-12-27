@@ -1,6 +1,6 @@
 """Monthly newsletters, built from newsletters/*.md."""
-import glob, os, re
-from build import page, esc, PHONE, TEL
+import datetime, glob, json, os, re
+from build import page, esc, PHONE, TEL, DOMAIN, BRAND
 from growth import form, fld, top, SUFFIX
 
 HERE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "newsletters")
@@ -76,7 +76,9 @@ def news_pages():
 <section><div class="wrap cols-2 article-grid"><article class="prose">{md(i["body"])}<p>Your team at Real Estate Management Partners</p>
 <p class="fine">Dates, prices and offers were current when this issue was sent.</p></article><aside>{partner_block(i["aud"])}</aside></div></section>
 <section class="band"><div class="wrap cols-2"><div><h2>Never miss an issue</h2><p>Questions about something you read? Call <a href="{TEL}">{PHONE}</a>.</p></div>{signup()}</div></section>"""
-        out.append((i["path"], page(i["path"], i["title"] + SUFFIX, i["summary"], body)))
+        d = datetime.datetime.strptime(i["date"], "%B %d, %Y").date().isoformat()
+        head = '<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@type": "Article", "headline": i["title"], "datePublished": d, "author": {"@type": "Organization", "name": BRAND, "url": DOMAIN}, "image": DOMAIN + "/assets/share.jpg", "mainEntityOfPage": DOMAIN + i["path"]}) + "</script>\n"
+        out.append((i["path"], page(i["path"], i["title"] + SUFFIX, i["summary"], body, head)))
     cols = ""
     for aud, who, what in [("owners", "For owners", "Market figures, budgeting and ideas for your rental."), ("residents", "For residents", "Home tips, local events, recipes and neighborhood offers.")]:
         cards = "".join(f'<a class="panel resource" href="{i["path"]}" style="margin-bottom:1.25rem"><p class="fine">{i["month"]}</p><h3>{inline(i["title"])}</h3><p>{inline(i["summary"])}</p><span class="go">Read this issue</span></a>' for i in all_ if i["aud"] == aud)
