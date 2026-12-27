@@ -314,9 +314,8 @@ def home():
 
 <section class="band" aria-labelledby="proof-h"><div class="wrap cols-2">
   <div>
-    <h2 id="proof-h" class="visually-hidden">What owners say</h2>
-    <p class="quote">&ldquo;Professionalism, quality, responsiveness.&rdquo;</p>
-    <p class="quote-by">Mark Dejalar, Google review</p>
+    <h2 id="proof-h">See our Google reviews</h2>
+    <p class="lead">Read what people say about working with us, or leave a review of your own.</p>
     <div class="btn-row"><a class="btn btn-outline" href="{GOOGLE_REVIEWS}">Read our Google reviews</a><a class="btn btn-outline" href="{WRITE_REVIEW}">Write a review</a></div>
   </div>
   <div class="panel">
