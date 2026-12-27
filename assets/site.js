@@ -17,7 +17,7 @@
     two.parentNode.insertBefore(one, two);
     var next = document.createElement('button'), back = document.createElement('button');
     next.type = back.type = 'button'; next.className = 'btn btn-primary'; next.textContent = 'See my rent estimate';
-    back.className = 'step-back'; back.textContent = 'Back to the home';
+    back.className = 'step-back'; back.textContent = 'Edit home details';
     one.appendChild(next); two.insertBefore(back, two.firstChild);
     var show = function (n, focus) {
       one.hidden = n !== 1; two.hidden = send.hidden = n !== 2;
