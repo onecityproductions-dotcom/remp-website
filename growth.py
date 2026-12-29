@@ -93,9 +93,16 @@ def book_call():
     return out("/book-a-call", "Book a Call", "Pick a day and time to talk with a local Tampa Bay property manager about your rental. Get answers on rent, fees and switching managers.", body)
 
 
+FEES = """<section class="fees"><div class="wrap"><h2>Our usual fees</h2><dl>
+  <div><dt>Management</dt><dd>7% to 10%</dd><dd class="what">of the rent, based on location and number of units</dd></div>
+  <div><dt>Leasing</dt><dd>50% to 100%</dd><dd class="what">of the first month's rent, for marketing, tours, screening and the lease</dd></div>
+  <div><dt>Lease renewal</dt><dd>2%</dd><dd class="what">of the yearly rent. That's $480 on a home renting for $2,000 a month</dd></div>
+</dl></div></section>"""
+
+
 def pricing():
-    body = top("What property management costs", "Here are our usual fees. Your exact rate depends on the home, the location and how many units you have, and it's in writing before you sign.", "Pricing", ("/owners", "Owners"), '<a class="btn btn-primary" href="/rent-estimate">Get my written quote</a><a class="btn btn-outline" href="/book-a-call">Book a call</a>') + two(
-        "<h2>Our usual fees</h2>" + checks([("Management: 7% to 10% of the rent", "Based on location and number of units. More units can mean a lower rate, and we're open to talking about it."), ("Leasing: 50% to 100% of the first month's rent", "Covers marketing, tours, screening and the lease when a new resident moves in."), ("Lease renewal: 2% of the yearly rent", "For example, $480 on a home that rents for $2,000 a month."), ("Repairs", "You set the amount that needs your approval first.")]) + '<p class="fine" style="margin-top:1rem">These are typical ranges, not a quote. Your management agreement sets the final fees.</p>',
+    body = top("What property management costs", "Here are our usual fees. Your exact rate depends on the home, the location and how many units you have, and it's in writing before you sign.", "Pricing", ("/owners", "Owners"), '<a class="btn btn-primary" href="/rent-estimate">Get my written quote</a><a class="btn btn-outline" href="/book-a-call">Book a call</a>') + FEES + two(
+        "<h2>What else to know</h2>" + checks([("More units can mean a lower rate", "Tell us how many you have and we'll talk about it."), ("Repairs", "You set the amount that needs your approval first."), ("Final fees", "The fees above are typical ranges, not a quote. Your management agreement sets them.")]),
         "<h2>What you'll get from us</h2>" + checks([("One written proposal", "Every fee, what it covers and when it applies."), ("Your approval limit", "You choose the repair amount that needs your OK."), ("A rent estimate", "So you can see what you'd keep each month.")]) + '<p style="margin-top:1.5rem">Want to run your own numbers? Try the <a href="/net-income-calculator">net income calculator</a>.</p>')
     body += f'<section class="band"><div class="wrap cols-2"><div><h2>Get your quote</h2><p>Tell us about the home. You\'ll see an estimated rent, and we\'ll follow up with your proposal.</p></div>{analysis_form("pricing")}</div></section>'
     return out("/pricing", "Property Management Pricing", "Our usual Tampa Bay property management, leasing and renewal fees, plus how to get a written quote and an instant rent estimate for your home.", body)

@@ -313,6 +313,7 @@ OWNER_FAQ = [
 
 def home():
     from growth import listings_block
+    from scene import scene
     doors = f"""
 <section class="band" aria-labelledby="doors-h"><div class="wrap">
   <div class="section-head"><h2 id="doors-h">Start here</h2><p class="lead">Owners, renters and current residents each have their own door.</p></div>
@@ -339,7 +340,7 @@ def home():
     </div>
     {analysis_form(compact=True)}
   </div>
-</div>{ARC}</section>
+</div>{scene()}</section>
 {doors}
 <section aria-labelledby="services-h"><div class="wrap cols-2">
   <div>
@@ -366,7 +367,7 @@ def home():
 </div></section>
 
 <section class="band" aria-labelledby="homes-h"><div class="wrap"><div class="section-head"><h2 id="homes-h">Homes for rent now</h2></div>{listings_block(3)}<div class="btn-row"><a class="btn btn-outline" href="/rentals">See all rentals</a></div></div></section>
-<section aria-labelledby="extras-h"><div class="wrap">
+<section class="extras" aria-labelledby="extras-h"><div class="wrap">
   <div class="section-head"><h2 id="extras-h">Help with everything around the rental</h2><p class="lead">From the first utility bill to the next repair, start here.</p></div>
   <div class="cols-3">
     <div class="panel"><h3>Just moved in?</h3><p>Set up utilities, internet and renters insurance with one checklist. Pizza is on us.</p><p class="fine">A $15 pizza gift card will be emailed to you upon move-in. One per household.</p><p><a href="/welcome">Open the welcome guide</a></p></div>
@@ -380,11 +381,12 @@ def home():
   {areas_block()}
 </div></section>
 
-<section class="band" aria-labelledby="proof-h"><div class="wrap cols-2">
+<section class="sun" aria-labelledby="proof-h"><div class="wrap cols-2">
   <div>
-    <h2 id="proof-h">See our Google reviews</h2>
+    <p class="big-stars" aria-hidden="true">&#9733;&#9733;&#9733;&#9733;&#9733;</p>
+    <h2 id="proof-h">5.0 on Google</h2>
     <p class="lead">Read what people say about working with us, or leave a review of your own.</p>
-    <div class="btn-row"><a class="btn btn-outline" href="{GOOGLE_REVIEWS}">Read our Google reviews</a><a class="btn btn-outline" href="{WRITE_REVIEW}">Write a review</a></div>
+    <div class="btn-row"><a class="btn btn-dark" href="{GOOGLE_REVIEWS}">Read our Google reviews</a><a class="btn btn-outline" href="{WRITE_REVIEW}">Write a review</a></div>
   </div>
   <div class="panel">
     <h3>Locally owned since 2014</h3>
