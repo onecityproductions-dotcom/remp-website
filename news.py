@@ -56,10 +56,10 @@ def partner_block(aud):
     items = [f'<li><strong>{esc(p["category"])}: {esc(p["name"])}</strong>{esc(p["offer"])}' + (" We may be paid if you use this company." if p.get("paid") else "") + "</li>" for p in PARTNERS if aud in p["for"]]
     if aud == "residents":
         items += ['<li><strong>Moving in or changing service</strong>Get help with <a href="/welcome#setup">utilities and internet</a>.</li>',
-                  '<li><strong>Credit help</strong>Rodrick, our credit services partner, can answer questions. <a href="/credit-help">Ask for an introduction</a>.</li>']
+                  '<li><strong>Credit help</strong>Free steps to check your credit, or ask us for an introduction to a specialist. <a href="/credit-help">See credit help</a>.</li>']
     else:
-        items += ['<li><strong>Loans, A/C, home services and insurance</strong><a href="/owner-partners">Ask for an introduction</a> to someone we work with.</li>',
-                  '<li><strong>Credit before you refinance or buy</strong>Rodrick, our credit services partner, can answer questions. <a href="/credit-help">Ask for an introduction</a>.</li>']
+        items += ['<li><strong>A/C, home services and insurance</strong><a href="/owner-partners">Ask for an introduction</a> to someone we work with.</li>',
+                  '<li><strong>Credit before you refinance or buy</strong>Free steps to check your credit, or ask us for an introduction to a specialist. <a href="/credit-help">See credit help</a>.</li>']
     return f'<div class="panel"><h2 style="font-size:var(--step-1)">Help from people we work with</h2><ul class="checklist">{"".join(items)}</ul><p class="fine" style="margin-top:1rem">These are optional. Choose any company you like.</p></div>'
 
 

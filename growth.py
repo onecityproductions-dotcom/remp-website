@@ -94,11 +94,11 @@ def book_call():
 
 
 def pricing():
-    body = top("What property management costs", "Every home is different, so you get a written quote with each fee spelled out before you sign.", "Pricing", ("/owners", "Owners"), '<a class="btn btn-primary" href="/rent-estimate">Get my written quote</a><a class="btn btn-outline" href="/book-a-call">Book a call</a>') + two(
-        "<h2>The fees to ask any manager about</h2>" + checks([("Monthly management", "Usually a percentage of the rent. Ask whether it applies when the home is empty."), ("Leasing", "For marketing, tours, screening and the lease when a new resident moves in."), ("Lease renewal", "Ask if there's a charge when a resident stays."), ("Repairs", "Ask about markups, and when you'll be asked to approve the cost."), ("Ending the agreement", "Ask about the notice period and any fee to leave.")]),
+    body = top("What property management costs", "Here are our usual fees. Your exact rate depends on the home, the location and how many units you have, and it's in writing before you sign.", "Pricing", ("/owners", "Owners"), '<a class="btn btn-primary" href="/rent-estimate">Get my written quote</a><a class="btn btn-outline" href="/book-a-call">Book a call</a>') + two(
+        "<h2>Our usual fees</h2>" + checks([("Management: 7% to 10% of the rent", "Based on location and number of units. More units can mean a lower rate, and we're open to talking about it."), ("Leasing: 50% to 100% of the first month's rent", "Covers marketing, tours, screening and the lease when a new resident moves in."), ("Lease renewal: 2% of the yearly rent", "For example, $480 on a home that rents for $2,000 a month."), ("Repairs", "You set the amount that needs your approval first.")]) + '<p class="fine" style="margin-top:1rem">These are typical ranges, not a quote. Your management agreement sets the final fees.</p>',
         "<h2>What you'll get from us</h2>" + checks([("One written proposal", "Every fee, what it covers and when it applies."), ("Your approval limit", "You choose the repair amount that needs your OK."), ("A rent estimate", "So you can see what you'd keep each month.")]) + '<p style="margin-top:1.5rem">Want to run your own numbers? Try the <a href="/net-income-calculator">net income calculator</a>.</p>')
     body += f'<section class="band"><div class="wrap cols-2"><div><h2>Get your quote</h2><p>Tell us about the home. You\'ll see an estimated rent, and we\'ll follow up with your proposal.</p></div>{analysis_form("pricing")}</div></section>'
-    return out("/pricing", "Property Management Pricing", "See which property management fees to ask about, what's included, and how to get a written quote with an instant rent estimate for your Tampa Bay home.", body)
+    return out("/pricing", "Property Management Pricing", "Our usual Tampa Bay property management, leasing and renewal fees, plus how to get a written quote and an instant rent estimate for your home.", body)
 
 
 def agents():
@@ -140,9 +140,9 @@ def move_out():
 def credit():
     f = "cr"
     fields = contact(f) + fld(f, "goal", "What are you working toward?", options=["Renting a home", "Buying a home", "Lease to own", "Refinancing a rental", "Something else"])
-    body = top("Working on your credit?", "We can introduce you to Rodrick, our credit services partner. You can also start for free on your own.", "Credit help") + two(
+    body = top("Working on your credit?", "Start for free on your own, or ask us to introduce you to a credit specialist.", "Credit help") + two(
         "<h2>Free steps to start with</h2>" + steps([("Get your reports", 'Ask for your reports at <a href="https://www.annualcreditreport.com">annualcreditreport.com</a>, the official free site.'), ("Look for mistakes", "Check names, balances and late payments."), ("Dispute errors", "You can dispute mistakes with each credit bureau yourself, at no cost.")]) + "<p class=\"fine\" style=\"margin-top:1.5rem\">No one can legally promise to remove accurate information from your report. Asking for help here doesn't affect a rental application, and using a credit service won't get an application approved.</p>",
-        form("credit-help", "Ask for an introduction", "Credit help introduction", fields, "Ask for an introduction", "Please don't send your Social Security number or account numbers.", "You may share my contact details with REMP's credit services partner, who may call, text or email me."))
+        form("credit-help", "Ask for an introduction", "Credit help introduction", fields, "Ask for an introduction", "Please don't send your Social Security number or account numbers.", "You may share my contact details with a credit specialist, who may call, text or email me."))
     return out("/credit-help", "Credit Help", "Free steps to check your credit, and an introduction to a credit specialist.", body)
 
 

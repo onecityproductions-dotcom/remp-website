@@ -192,7 +192,7 @@ def footer(path="/"):
       <li><a href="/pricing">Pricing</a></li>
       <li><a href="/sample-owner-report">Sample owner report</a></li>
       <li><a href="/book-a-call">Book a call</a></li>
-      <li><a href="/owner-partners">Lenders and home services</a></li>
+      <li><a href="/owner-partners">Home services and partners</a></li>
       <li><a href="/agents">For agents</a></li>
       <li><a href="/refer">Refer someone</a></li>
       <li><a href="/newsletters/">Newsletters</a></li>
@@ -369,8 +369,8 @@ def home():
 <section aria-labelledby="extras-h"><div class="wrap">
   <div class="section-head"><h2 id="extras-h">Help with everything around the rental</h2><p class="lead">From the first utility bill to the next repair, start here.</p></div>
   <div class="cols-3">
-    <div class="panel"><h3>Just moved in?</h3><p>Set up utilities, internet and renters insurance with one checklist. Pizza is on us.</p><p class="fine">A $15 Domino's gift card will be emailed to you upon move-in. One per household.</p><p><a href="/welcome">Open the welcome guide</a></p></div>
-    <div class="panel"><h3>Own a rental?</h3><p>Ask us for an introduction to a lender, an A/C company, internet service or other home services.</p><p><a href="/owner-partners">See owner partners</a></p></div>
+    <div class="panel"><h3>Just moved in?</h3><p>Set up utilities, internet and renters insurance with one checklist. Pizza is on us.</p><p class="fine">A $15 pizza gift card will be emailed to you upon move-in. One per household.</p><p><a href="/welcome">Open the welcome guide</a></p></div>
+    <div class="panel"><h3>Own a rental?</h3><p>Ask us for an introduction to an A/C company, a contractor, internet service or other home services.</p><p><a href="/owner-partners">See owner partners</a></p></div>
     <div class="panel"><h3>Do great work?</h3><p>We work with licensed, insured local trades. Apply to join our vendor list.</p><p><a href="/vendors">Become a vendor</a></p></div>
   </div>
 </div></section>
@@ -533,7 +533,7 @@ def residents():
   <div class="panel"><h3>Request a repair</h3><p>Describe the problem, add photos and tell us the best times to enter. You'll get updates as it is scheduled and completed.</p><p><a href="{PORTAL}">Submit a request</a></p></div>
   <div class="panel"><h3>Get the app</h3><p>The Resident Center app, powered by Buildium, puts rent, repairs and messages on your phone.</p><p><a href="{IOS_APP}">iPhone</a> &nbsp; <a href="{ANDROID_APP}">Android</a></p></div>
 </div></section>
-<section style="padding-top:0"><div class="wrap"><div class="notice"><p><strong>New here?</strong> The <a href="/welcome">welcome guide</a> covers utilities, internet, renters insurance and your move-in pizza gift card.</p><p class="fine">A $15 Domino's gift card will be emailed to you upon move-in. One per household.</p></div></div></section>
+<section style="padding-top:0"><div class="wrap"><div class="notice"><p><strong>New here?</strong> The <a href="/welcome">welcome guide</a> covers utilities, internet, renters insurance and your move-in pizza gift card.</p><p class="fine">A $15 pizza gift card will be emailed to you upon move-in. One per household.</p></div></div></section>
 <section class="band" id="moving-out"><div class="wrap cols-2">
   <div><h2>Moving out</h2><p>Your lease lists the notice you need to give. Send it in writing and plan your move-out inspection with us.</p><p><a href="/move-out">See the move-out checklist</a></p></div>
   <ul class="checklist">
