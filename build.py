@@ -352,6 +352,16 @@ def home():
   <ul class="checklist">{services}</ul>
 </div></section>
 
+<section class="broker" aria-labelledby="broker-h"><div class="wrap broker-grid">
+  <figure class="portrait"><img src="/assets/noah-bressack.webp" width="480" height="640" loading="lazy" alt="Noah B. Bressack, Broker/Partner at Real Estate Management Partners"></figure>
+  <div>
+    <h2 id="broker-h">Meet Noah Bressack, your broker</h2>
+    <p class="lead">Noah leads Real Estate Management Partners as Broker/Partner from our downtown Tampa office.</p>
+    <p>Call or email with a question about your rental, and talk with a local team that works here in Tampa Bay.</p>
+    <div class="btn-row"><a class="btn btn-primary" href="tel:+18134942595">Call (813) 494-2595</a><a class="btn btn-outline" href="/about-contact">About our company</a></div>
+  </div>
+</div></section>
+
 <section class="dark" aria-labelledby="switch-h"><div class="wrap cols-2">
   <div>
     <h2 id="switch-h">Unhappy with your current manager?</h2>
@@ -594,6 +604,7 @@ def about():
 </div></div>
 <section><div class="wrap cols-2">
   <div>
+    <figure class="portrait portrait-sm"><img src="/assets/noah-bressack.webp" width="480" height="640" alt="Noah B. Bressack, Broker/Partner"></figure>
     <h2>Who we are</h2>
     <p>We are a licensed Florida real estate brokerage led by Noah B. Bressack, Broker/Partner. Our office is in downtown Tampa, and our team is reachable by phone or email seven days a week.</p>
     <p>We are members of NARPM, the National Association of Residential Property Managers, and of the Realtor&reg; association.</p>
