@@ -16,7 +16,6 @@ PARTNERS = [
 ]
 
 OWNER_NEEDS = [
-    ("Financing", "Buying your next rental, refinancing or funding repairs."),
     ("Internet and wireless", "Service for a vacant home, a furnished rental or your own phone plan."),
     ("Heating and cooling", "Tune-ups, repairs and replacements."),
     ("Home services", "Plumbing, electrical, roofing, painting, flooring, cleaning and landscaping."),
@@ -49,7 +48,7 @@ def owner_partners_page():
 <div class="page-head"><div class="wrap">
   <p class="crumbs"><a href="/">Home</a> / <a href="/owners">Owners</a> / Owner partners</p>
   <h1>Help beyond management</h1>
-  <p class="lead">Need a lender, an A/C company or internet at a rental? Tell us what you need and we'll introduce you to someone we work with.</p>
+  <p class="lead">Need an A/C company, a contractor or internet at a rental? Tell us what you need and we'll introduce you to someone we work with.</p>
 </div></div>
 <section><div class="wrap cols-2">
   <div>
@@ -76,11 +75,11 @@ def owner_partners_page():
 </div></section>
 {directory}
 <section class="band"><div class="wrap cols-2">
-  <div><h2>Looking for your next rental?</h2><p>We can estimate the rent before you buy, so you and your lender are working from a realistic number.</p><div class="btn-row"><a class="btn btn-primary" href="/rent-estimate">Get a free rental analysis</a></div></div>
+  <div><h2>Looking for your next rental?</h2><p>We can estimate the rent before you buy, so you're working from a realistic number.</p><div class="btn-row"><a class="btn btn-primary" href="/rent-estimate">Get a free rental analysis</a></div></div>
   <div><h2>Repair at a home we manage?</h2><p>You don't need to find anyone. Your resident reports it, and we send a vendor and keep you posted in the owner portal.</p></div>
 </div></section>"""
     return "/owner-partners", page("/owner-partners", "Owner Partners and Services | Real Estate Management Partners",
-                                   "Introductions to lenders, internet, heating and cooling, home services and insurance for Tampa Bay rental owners.", body)
+                                   "Introductions to internet, heating and cooling, home services and insurance companies for Tampa Bay rental owners.", body)
 
 
 def welcome_page():
@@ -91,14 +90,14 @@ def welcome_page():
   <p class="crumbs"><a href="/">Home</a> / <a href="/residents">Residents</a> / Welcome guide</p>
   <h1>Welcome home</h1>
   <p class="lead">Everything to set up before and after you get your keys, in one place. And pizza is on us.</p>
-  <p class="fine">A $15 Domino's gift card will be emailed to you upon move-in. One per household.</p>
+  <p class="fine">A $15 pizza gift card will be emailed to you upon move-in. One per household.</p>
   <div class="btn-row"><a class="btn btn-primary" href="#setup">Get help with utilities and internet</a><a class="btn btn-outline" href="{PORTAL}">Set up the Resident Center</a></div>
 </div></div>
 <section><div class="wrap cols-2">
   <div><h2>Your move-in checklist</h2><p>Your lease says which utilities are in your name. Start those about a week before you move, because some take several business days.</p></div>
   <ol class="steps">
-    <li><div><h3>Start your electricity</h3><p><a href="#setup">Let us connect you</a> with our utilities contact, and ask for service to begin on your move-in date.</p></div></li>
-    <li><div><h3>Start water and trash</h3><p>If your lease puts these in your name, our utilities contact can help with these too.</p></div></li>
+    <li><div><h3>Start your electricity</h3><p><a href="#setup">Ask us for help</a>, or call the provider below. Ask for service to begin on your move-in date.</p></div></li>
+    <li><div><h3>Start water and trash</h3><p>If your lease puts these in your name, we can point you to the right office.</p></div></li>
     <li><div><h3>Get renters insurance</h3><p>The owner's policy doesn't cover your belongings. Check your lease for the coverage you need.</p></div></li>
     <li><div><h3>Order internet</h3><p>Chris at NovaLink can quote Spectrum and Frontier at a discounted rate. <a href="#setup">Ask for a quote</a> early so the install is booked in time.</p></div></li>
     <li><div><h3>Set up the Resident Center</h3><p>Pay rent, turn on autopay and request repairs.</p></div></li>
@@ -107,9 +106,9 @@ def welcome_page():
 </div></section>
 <section class="band" id="setup"><div class="wrap cols-2">
   <div><h2>We'll help you get connected</h2>
-    <p>Tell us where and when you're moving. We'll pass your request to the right person, and they'll contact you.</p>
+    <p>Tell us where and when you're moving. We'll follow up to help you get set up.</p>
     <ul class="checklist">
-      <li><strong>Utilities</strong>Our utilities contact helps you start electricity, water and trash.</li>
+      <li><strong>Utilities</strong>We help you find the right electricity, water and trash providers and start service.</li>
       <li><strong>Internet</strong>Chris at NovaLink Communications quotes Spectrum and Frontier at a discounted rate, where available.</li>
     </ul>
     <p class="fine" style="margin-top:1.25rem">This help is optional. You can use any internet company you like, or start utilities yourself with the list below. Your choice doesn't affect your lease.</p>
@@ -129,7 +128,7 @@ def welcome_page():
       <div class="field"><label for="ms-date">Move-in date</label><input id="ms-date" name="move_in_date" type="date" required></div>
       <div class="field"><label for="ms-need">I need help with</label><select id="ms-need" name="need"><option>Utilities and internet</option><option>Utilities only</option><option>Internet only</option></select></div>
     </div>
-    <p class="fine"><label><input type="checkbox" name="share_consent" value="yes" required> You may share these details with your utilities contact or NovaLink Communications, for the help I picked, and they may call, text or email me about it.</label></p>
+    <p class="fine"><label><input type="checkbox" name="share_consent" value="yes" required> REMP may call, text or email me about this request. If I asked for internet, REMP may share these details with NovaLink Communications, who may contact me too.</label></p>
     <button class="btn btn-primary" type="submit">Request setup help</button>
     <p class="form-status fine" role="status"></p>
     <p class="fine">Please don't send your Social Security number or bank details in this form.</p>
@@ -154,7 +153,7 @@ def welcome_page():
 </div></section>
 {directory}
 <section><div class="wrap cols-2">
-  <div class="panel"><h2>Pizza on us</h2><p>Moving day is long enough without cooking. Dinner's on us.</p><p class="fine">A $15 Domino's gift card will be emailed to you upon move-in. One per household.</p></div>
+  <div class="panel"><h2>Pizza on us</h2><p>Moving day is long enough without cooking. Dinner's on us.</p><p class="fine">A $15 pizza gift card will be emailed to you upon move-in. One per household.</p></div>
   <div class="notice warn"><p><strong>Something urgent?</strong> For fire, a gas smell or anyone in danger, call 911 first. For flooding, no water, or no heat or A/C, call us right away at <a href="{TEL}">{PHONE}</a>. For everything else, <a href="{PORTAL}">request a repair online</a>.</p></div>
 </div></section>"""
     return "/welcome", page("/welcome", "New Resident Welcome Guide | Real Estate Management Partners",
