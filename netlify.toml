@@ -1,6 +1,6 @@
 [build]
   publish = "dist"
-  command = "python3 build.py"
+  command = "python3 build.py --launch"
 
 # Shrinks Buildium listing photos before they reach a phone.
 [images]
