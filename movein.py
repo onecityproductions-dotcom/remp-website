@@ -65,7 +65,7 @@ TECO = ["Electric", "Tampa Electric (TECO)", "(888) 223-0800", "https://account.
 DUKE = ["Electric", "Duke Energy", "(800) 700-8744", "https://www.duke-energy.com", ""]
 WREC = ["Electric", "Withlacoochee River Electric", "(813) 979-9732", "https://wrec.net/about-wrec", ""]
 GAS = ["Gas", "Peoples Gas", "(877) 832-6747", "https://www.peoplesgas.com/residential/start-service", "Only if your home has gas appliances."]
-HCWATER = W("Hillsborough County Water", "(813) 307-1000", "https://hcfl.gov/WRS", "Some addresses use City of Tampa water instead.")
+HCWATER = W("Hillsborough County Water", "(813) 307-1000", "https://hcfl.gov/WRS", "Moving in within two business days? Call instead of using the form. Some addresses use City of Tampa water.")
 which = lambda u, x: u[:4] + [x]
 AREAS = [
     ("tampa", "City of Tampa", [TECO, W("City of Tampa Utilities", "(813) 274-8811", "https://www.tampa.gov/city-of-tampa-utilities/start-service", "Allow up to 5 business days."), GAS]),
@@ -75,7 +75,7 @@ AREAS = [
     ("stpete", "St. Petersburg", [DUKE, W("City of St. Petersburg", "", "https://www.stpete.org/residents/utilities/utilities_account_setup.php", "A deposit is required."), GAS]),
     ("pinellas", "Elsewhere in Pinellas County", [DUKE, W("Pinellas County Utilities", "(727) 464-4000", "https://pinellas.gov/request-to-start-utilities-service-form/", "Some cities run their own water. Not sure? Call us."), GAS]),
     ("pasco", "Pasco County", [which(WREC, "Pasco has more than one electric company. You only need one, so call us if you're not sure which."), which(DUKE, "Covers other parts of Pasco."), which(TECO, "Covers a few parts of Pasco."),
-                              W("Pasco County Utilities", "(813) 235-6189", "https://www.pascocountyfl.gov/services/utilities/index.php"), GAS]),
+                              W("Pasco County Utilities", "(813) 235-6012", "https://www.pascocountyfl.gov/services/utilities/index.php"), GAS]),
     ("other", "Somewhere else, or not sure", []),
 ]
 
