@@ -7,15 +7,18 @@ form's email goes in Netlify under Forms > Notifications. Don't put partner emai
 import json
 from build import page, esc, PHONE, TEL
 
-COMPANIES = {"internet": "NovaLink Communications", "insurance": "", "security": "", "movers": ""}
+COMPANIES = {"internet": "NovaLink Communications", "insurance": "Joseph Ledo, State Farm", "security": "", "movers": ""}
+
+# Companies the resident calls themselves. Nothing is sent to them from this page.
+CALL = {"insurance": ("(813) 243-1300", "3701 W Azeele St, Tampa")}
 
 INFO = {
     "internet": ("Internet", "Get your internet", "internet service", "I'll sort out my own internet",
                  "<p>{co} can quote Spectrum or Frontier at a discounted rate, where available at your address. Say yes and we'll send them your request. One of their sales team will get back to you the same day.</p>",
                  '<div class="field"><label for="mv-use">What do you mostly use it for? (optional)</label><select id="mv-use" name="internet_use"><option value="">Choose one</option><option>Browsing and streaming</option><option>Working from home</option><option>Gaming</option><option>A full house with lots of devices</option></select></div>'),
     "insurance": ("Insurance", "Cover your belongings", "renters insurance", "I have a policy, or I'll find my own",
-                  "<p>The owner's policy doesn't cover your belongings. Check your lease for the coverage you need. {co} can give you a quote.</p>",
-                  '<p><label><input type="checkbox" id="mv-auto" name="insurance_auto_quote" value="yes"> Quote my car insurance too</label></p>'),
+                  "<p>The owner's policy doesn't cover your belongings. Check your lease for the coverage you need, and have your policy start on your move-in date.</p>",
+                  ""),
     "security": ("Security", "Protect your new place", "home security", "No thanks",
                  "<p>{co} can walk you through cameras, doorbells and alarms. Ask us before anything is drilled or wired in.</p>",
                  '<div class="field"><label for="mv-sec">What are you interested in? (optional)</label><select id="mv-sec" name="security_interest"><option value="">Choose one</option><option>Video doorbell</option><option>Cameras</option><option>Alarm system</option><option>Not sure yet</option></select></div>'),
@@ -27,6 +30,8 @@ ON = [k for k in INFO if COMPANIES[k]]
 
 
 def consent(k):
+    if k in CALL:
+        return f"I'll call {COMPANIES[k]}"
     return f"Yes, {COMPANIES[k]} may call, text or email me about {INFO[k][2]}. REMP may share my contact details, address and move-in date with them."
 
 
@@ -84,10 +89,10 @@ JS = r"""<script>
 var D=__DATA__,ON=D.on,F=document.getElementById('mv-form'),N=document.getElementById('mv-nova'),$=function(i){return document.getElementById('mv-'+i)};
 var S=[].slice.call(F.querySelectorAll('[data-s]')),T=['You','Utilities'].concat(ON.map(function(k){return D.label[k]}),['Finish']),LAST=T.length-1,END=T.length;
 var A={};D.areas.forEach(function(a){A[a[0]]=a[2]});
-var i=0,max=0,sent=false,done={},posted={};
+var i=0,max=0,sent=false,done={},posted={},calls=[];
 var fields=[].filter.call(F.elements,function(e){return e.id&&e.type!=='hidden'&&e.type!=='submit'&&e.type!=='button'});
 var tick=function(e){return e.type==='radio'||e.type==='checkbox'};
-function save(){try{localStorage.setItem('remp-move-in',JSON.stringify({i:i,max:max,sent:sent,done:done,v:fields.filter(function(e){return !sent||e.id==='mv-area'||e.id==='mv-date'}).map(function(e){return[e.id,tick(e)?e.checked:e.value]})}))}catch(e){}}
+function save(){try{localStorage.setItem('remp-move-in',JSON.stringify({i:i,max:max,sent:sent,done:done,calls:calls,v:fields.filter(function(e){return !sent||e.id==='mv-area'||e.id==='mv-date'}).map(function(e){return[e.id,tick(e)?e.checked:e.value]})}))}catch(e){}}
 function pick(k){return F.elements[k].value}
 function day(d){return d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})}
 function list(){return A[$('area').value]||[]}
@@ -102,12 +107,12 @@ function utils(){
 function marked(){return list().filter(function(u){return done[key(u)]}).map(function(u){return u[1]})}
 function left(){return list().filter(function(u){return !done[key(u)]}).map(function(u){return u[1]})}
 function summary(){
-  var R=[['Name',$('name').value],['Contact',$('phone').value+', '+$('email').value],['New address',$('address').value],['Move-in',day(new Date($('date').value+'T12:00'))],['Utilities ticked off',marked().join(', ')||'None yet']].concat(ON.map(function(k){return[D.label[k],pick(k)==='yes'?D.co[k]+' will contact you'+(k==='internet'?' the same day':''):"You're handling it"]}));
+  var R=[['Name',$('name').value],['Contact',$('phone').value+', '+$('email').value],['New address',$('address').value],['Move-in',day(new Date($('date').value+'T12:00'))],['Utilities ticked off',marked().join(', ')||'None yet']].concat(ON.map(function(k){return[D.label[k],pick(k)==='yes'?D.call[k]?'You\'ll call '+D.co[k]+', '+D.call[k]:D.co[k]+' will contact you'+(k==='internet'?' the same day':''):"You're handling it"]}));
   $('sum').textContent='';R.forEach(function(r){['dt','dd'].forEach(function(t,n){var e=document.createElement(t);e.textContent=r[n];$('sum').appendChild(e)})});
 }
 function scene(){document.querySelectorAll('.mv [data-lit]').forEach(function(g){var k=g.getAttribute('data-lit');g.classList.toggle('on',k==='utilities'?marked().length>0:k==='end'?sent:pick(k)==='yes')})}
 function draw(focus){
-  if(i===1)utils();if(i===LAST)summary();if(i===END){var l=left();$('todo').textContent=l.length?'Still to start: '+l.join(', ')+'.':'';$('todo').hidden=!l.length}
+  if(i===1)utils();if(i===LAST)summary();if(i===END){var l=left().concat(calls);$('todo').textContent=l.length?'Still to do: '+l.join('; ')+'.':'';$('todo').hidden=!l.length}
   S.forEach(function(s,n){s.hidden=n!==i});$('err').textContent='';$('nav').hidden=$('steps').hidden=i===END;$('back').hidden=!i;
   $('next').textContent=i===LAST?'Send':i?'Next':"Let's start";
   $('steps').innerHTML=T.map(function(t,n){return '<button type="button" data-i="'+n+'"'+(n<max?' class="done"':'')+(n===i?' aria-current="step"':'')+(n>max?' disabled':'')+'>'+t+'</button>'}).join('');
@@ -129,19 +134,19 @@ F.addEventListener('submit',function(e){
   e.preventDefault();var m=bad();if(m){$('err').textContent=m;return}
   if(i<LAST){i++;max=Math.max(max,i);return draw(true)}
   F.elements.utilities_done.value=marked().join(', ')||'none yet';
-  F.elements.consent_given.value=ON.filter(function(k){return pick(k)==='yes'}).map(function(k){return D.consent[k]}).join(' | ')||'none';
+  F.elements.consent_given.value=ON.filter(function(k){return pick(k)==='yes'&&!D.call[k]}).map(function(k){return D.consent[k]}).join(' | ')||'none';
   F.elements.subject.value='New move-in setup: '+$('name').value+', '+$('date').value;
   var nova=ON.indexOf('internet')>=0&&pick('internet')==='yes';
   if(nova){['name','phone','email','address'].forEach(function(k){N.elements[k].value=$(k).value});N.elements.move_in_date.value=$('date').value;N.elements.internet_use.value=$('use').value||'not given';N.elements.consent_given.value=D.consent.internet;N.elements['bot-field'].value=F.elements['bot-field'].value;N.elements.subject.value='REMP tenant needs internet: '+$('name').value+', moving in '+$('date').value}
   $('next').disabled=true;$('next').textContent='Sending…';
-  (nova?post(N):Promise.resolve()).then(function(){return post(F)}).then(function(){sent=true;i=END;draw(true)}).catch(function(){$('next').textContent='Send';$('err').textContent="That didn't send. Check your connection and try again, or call "+D.phone+'.'}).then(function(){$('next').disabled=false});
+  (nova?post(N):Promise.resolve()).then(function(){return post(F)}).then(function(){calls=ON.filter(function(k){return D.call[k]&&pick(k)==='yes'}).map(function(k){return 'call '+D.co[k]+' at '+D.call[k]+' and mention Mark and REMP'});sent=true;i=END;draw(true)}).catch(function(){$('next').textContent='Send';$('err').textContent="That didn't send. Check your connection and try again, or call "+D.phone+'.'}).then(function(){$('next').disabled=false});
 });
 $('back').onclick=function(){i--;draw(true)};
 $('again').onclick=function(){S.forEach(function(s,n){s.hidden=n!==1});utils();S[1].querySelector('h2').focus();$('again2').hidden=false};
 $('again2').onclick=function(){$('again2').hidden=true;draw(true)};
 $('steps').onclick=function(e){var b=e.target.closest('button');if(b){i=+b.getAttribute('data-i');draw(true)}};
 F.addEventListener('input',function(e){var u=e.target.getAttribute('data-u');if(u)done[u]=e.target.checked;scene();save()});
-try{var s=JSON.parse(localStorage.getItem('remp-move-in'));if(s&&s.v){sent=s.sent;done=s.done||{};i=sent?END:Math.min(s.i,LAST);max=Math.min(s.max,LAST);s.v.forEach(function(p){var e=document.getElementById(p[0]);if(e){if(tick(e))e.checked=p[1];else e.value=p[1]}})}}catch(e){}
+try{var s=JSON.parse(localStorage.getItem('remp-move-in'));if(s&&s.v){sent=s.sent;done=s.done||{};calls=s.calls||[];i=sent?END:Math.min(s.i,LAST);max=Math.min(s.max,LAST);s.v.forEach(function(p){var e=document.getElementById(p[0]);if(e){if(tick(e))e.checked=p[1];else e.value=p[1]}})}}catch(e){}
 F.hidden=false;draw();
 })();
 </script>"""
@@ -149,15 +154,20 @@ F.hidden=false;draw();
 
 def step(k):
     label, title, _, no, intro, extra = INFO[k]
+    note = "This is optional and doesn't affect your lease. REMP may be paid if you use this company."
+    if k in CALL:
+        tel, where = CALL[k]
+        intro += f'<div class="notice"><p><strong>{{co}}</strong><br>{where}<br>Call <a href="tel:+1{"".join(c for c in tel if c.isdigit())}">{tel}</a> and mention Mark and Real Estate Management Partners. Have your new address and move-in date ready, and ask about car insurance too if you\'d like one quote for both.</p></div><br>'
+        note = "You can use any insurance company you like. If your lease asks for proof of coverage, send it to us before you move in."
     return f"""<div data-s hidden><h2 tabindex="-1">{title}</h2>{intro.format(co=esc(COMPANIES[k]))}
 <label class="mv-pick"><input type="radio" id="mv-{k}-y" name="{k}" value="yes"><span>{esc(consent(k))}</span></label>
 <label class="mv-pick"><input type="radio" id="mv-{k}-n" name="{k}" value="no"><span>{esc(no)}</span></label>
-<p class="fine">This is optional and doesn't affect your lease. REMP may be paid if you use this company.</p>{extra}</div>"""
+<p class="fine">{note}</p>{extra}</div>"""
 
 
 def move_in_page():
     data = {"on": ON, "label": {k: INFO[k][0] for k in ON}, "co": {k: COMPANIES[k] for k in ON}, "consent": {k: consent(k) for k in ON},
-            "areas": AREAS, "tel": TEL, "phone": PHONE}
+            "areas": AREAS, "call": {k: CALL[k][0] for k in CALL if k in ON}, "tel": TEL, "phone": PHONE}
     topics = ["utilities"] + [INFO[k][2] for k in ON]
     topics = " and ".join(topics) if len(topics) < 3 else ", ".join(topics[:-1]) + " and " + topics[-1]
     opts = "".join(f'<option value="{k}">{n}</option>' for k, n, _ in AREAS)
@@ -183,8 +193,8 @@ def move_in_page():
 <div class="notice"><p id="mv-by"></p></div><p style="margin-top:1rem"><strong>Have ready:</strong> your new address, move-in date, photo ID, Social Security number and a payment card, because some providers ask for a deposit. Give your Social Security number only to the provider, never on this page.</p>
 <div id="mv-list"></div><button type="button" class="btn btn-outline" id="mv-again2" hidden>Back</button></div>
 {"".join(step(k) for k in ON)}
-<div data-s hidden><h2 tabindex="-1">Check it and send</h2><p>Use the steps above to change anything.</p><dl id="mv-sum"></dl><p class="fine">We share your details only with the companies you said yes to. See our <a href="/privacy">privacy policy</a>.</p></div>
-<div data-s hidden><h2 tabindex="-1">You're all set</h2><p>We have your details, and anyone you said yes to will be in touch. Questions? Call <a href="{TEL}">{PHONE}</a>.</p><p class="notice" id="mv-todo"></p><button type="button" class="btn btn-outline" id="mv-again">See my utility list</button></div>
+<div data-s hidden><h2 tabindex="-1">Check it and send</h2><p>Use the steps above to change anything.</p><dl id="mv-sum"></dl><p class="fine">We share your details only with companies you asked to contact you. See our <a href="/privacy">privacy policy</a>.</p></div>
+<div data-s hidden><h2 tabindex="-1">You're all set</h2><p>We have your details, and any company you asked to contact you will be in touch. Questions? Call <a href="{TEL}">{PHONE}</a>.</p><p class="notice" id="mv-todo"></p><button type="button" class="btn btn-outline" id="mv-again">See my utility list</button></div>
 <p class="mv-err" id="mv-err" role="alert"></p><div class="mv-nav" id="mv-nav"><button type="button" class="btn btn-outline" id="mv-back">Back</button><button type="submit" class="btn btn-primary" id="mv-next">Let's start</button></div></form>
 <form id="mv-nova" name="novalink-request" method="POST" data-netlify="true" netlify-honeypot="bot-field" hidden><input type="hidden" name="form-name" value="novalink-request"><input type="hidden" name="subject" value="REMP tenant needs internet"><input name="bot-field"><input name="name"><input name="phone"><input name="email"><input name="address"><input name="move_in_date"><input name="internet_use"><input name="consent_given"><input name="next_step" value="Please contact this tenant today, then email remprentals@gmail.com with the rep's name and the install date."></form>
 </div></div>
