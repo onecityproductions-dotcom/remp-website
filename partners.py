@@ -13,6 +13,9 @@ PARTNERS = [
     {"for": ["residents"], "category": "Internet", "name": "NovaLink Communications",
      "offer": "Chris can set up Spectrum or Frontier service at a discounted rate, where available at your address.",
      "url": "#setup", "link_text": "Ask Chris for a quote", "paid": False},
+    {"for": ["residents"], "category": "Renters insurance", "name": "Joseph Ledo, State Farm",
+     "offer": "Call for a renters or car insurance quote. Mention Mark and Real Estate Management Partners.",
+     "phone": "(813) 243-1300", "paid": False},
 ]
 
 OWNER_NEEDS = [
@@ -98,7 +101,7 @@ def welcome_page():
   <ol class="steps">
     <li><div><h3>Start your electricity</h3><p><a href="#setup">Ask us for help</a>, or call the provider below. Ask for service to begin on your move-in date.</p></div></li>
     <li><div><h3>Start water and trash</h3><p>If your lease puts these in your name, we can point you to the right office.</p></div></li>
-    <li><div><h3>Get renters insurance</h3><p>The owner's policy doesn't cover your belongings. Check your lease for the coverage you need.</p></div></li>
+    <li><div><h3>Get renters insurance</h3><p>The owner's policy doesn't cover your belongings. Check your lease for the coverage you need. You can use any company, or call Joseph Ledo at State Farm at <a href="tel:+18132431300">(813) 243-1300</a> and mention Mark and Real Estate Management Partners.</p></div></li>
     <li><div><h3>Order internet</h3><p>Chris at NovaLink can quote Spectrum and Frontier at a discounted rate. <a href="#setup">Ask for a quote</a> early so the install is booked in time.</p></div></li>
     <li><div><h3>Set up the Resident Center</h3><p>Pay rent, turn on autopay and request repairs.</p></div></li>
     <li><div><h3>Take photos on day one</h3><p>Photograph each room and send us anything that needs attention.</p></div></li>
