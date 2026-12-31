@@ -91,7 +91,7 @@ def welcome_page():
   <h1>Welcome home</h1>
   <p class="lead">Everything to set up before and after you get your keys, in one place. And pizza is on us.</p>
   <p class="fine">A $15 pizza gift card will be emailed to you upon move-in. One per household.</p>
-  <div class="btn-row"><a class="btn btn-primary" href="#setup">Get help with utilities and internet</a><a class="btn btn-outline" href="{PORTAL}">Set up the Resident Center</a></div>
+  <div class="btn-row"><a class="btn btn-primary" href="/move-in">Start your move-in setup</a><a class="btn btn-outline" href="{PORTAL}">Set up the Resident Center</a></div>
 </div></div>
 <section><div class="wrap cols-2">
   <div><h2>Your move-in checklist</h2><p>Your lease says which utilities are in your name. Start those about a week before you move, because some take several business days.</p></div>

@@ -172,7 +172,7 @@ EHO_SVG = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 2 13h4v15h
 def footer(path="/"):
     if path in ("/rentals", "/tour", "/lease-to-own", "/credit-help"):
         bar = '<a href="/tour">Request a tour</a>'
-    elif path in ("/residents", "/welcome", "/move-out"):
+    elif path in ("/residents", "/welcome", "/move-in", "/move-out"):
         bar = f'<a href="{PORTAL}">Pay rent or get a repair</a>'
     else:
         bar = '<a href="/rent-estimate">Free rental analysis</a>'
@@ -788,7 +788,8 @@ def main():
     write("thank-you.html", thank_you())
     write("404.html", not_found())
     write("__forms.html", FORMS_SKELETON)
-    import extra
+    import extra, movein
+    write("move-in.html", movein.move_in_page()[1])
     for path, html_out in extra.all_pages():
         fname = path.strip("/") + (".html" if path.count("/") > 1 or path.startswith("/es/") else ".html")
         if path in ("/resources", "/newsletters"):
