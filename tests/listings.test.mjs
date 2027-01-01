@@ -11,4 +11,6 @@ assert.equal(r[0].image, "https://x.test/Resident/api/public/files/download?file
 assert.deepEqual(parseListings("<h1>Rentals</h1>", "https://x.test"), [])
 const d = new Date("2026-12-27T18:00Z")
 assert.deepEqual(["available December 1", "available January 1", "available December 30", "available now", ""].map((x) => availability(x, d)), ["available now", "available January 1", "available December 30", "available now", ""])
+const ny = new Date("2027-01-01T16:00Z")
+assert.deepEqual(["available December 1", "available December 30", "available January 1", "available April 1", "available now"].map((x) => availability(x, ny)), ["available now", "available now", "available now", "available April 1", "available now"])
 console.log("listings parser ok")

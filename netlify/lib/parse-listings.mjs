@@ -11,6 +11,8 @@ export function availability(label, now = new Date()) {
   if (!m) return label
   const day = new Date(`${m[1]}, ${m[2] || now.getUTCFullYear()} 12:00 UTC`)
   if (isNaN(day)) return label
+  // In January, "December 1" means last month, not eleven months from now.
+  if (!m[2] && (day - now) / 864e5 > 183) day.setUTCFullYear(day.getUTCFullYear() - 1)
   const age = (now - day) / 864e5
   return age >= 0 && (m[2] || age < 183) ? "available now" : label
 }
