@@ -401,6 +401,7 @@ def vendors_page():
       <div class="field"><label for="v-lic">License number (if applicable)</label><input id="v-lic" name="license"></div>
       <div class="field"><label for="v-area">Areas served</label><input id="v-area" name="areas" placeholder="e.g. Hillsborough, Pasco"></div>
     </div>
+    <div class="field"><label for="v-heard">How did you hear about us?</label><input id="v-heard" name="heard_about_us" required placeholder="e.g. Google, a referral (who?), social media"></div>
     <div class="field"><label for="v-note">Anything else we should know</label><textarea id="v-note" name="message"></textarea></div>
     <button class="btn btn-primary" type="submit">Send application</button>
     <p class="form-status fine" role="status"></p>
